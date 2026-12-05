@@ -111,7 +111,7 @@ export DEUCALION_SLURM_ACCOUNT_CPU=your-cpu-account DEUCALION_SLURM_ACCOUNT_GPU=
 export DEUCALION_SLURM_PARTITION_CPU=your-cpu-partition DEUCALION_SLURM_PARTITION_GPU=your-gpu-partition
 export DEUCALION_SIF_REPOSITORY=your-team/job-sif
 docker build -t batuta-worker:local .
-export WORKER_AGENT_IMAGE=batuta-worker:local
+export WORKER_IMAGE=batuta-worker:local
 docker compose -f docker-compose.deucalion.yml up -d
 ```
 
