@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    description: "Batuta is the open-source research job orchestrator of the SoftCPS research group at ISEP and INESC TEC. It runs experiments on lab computers, laptops, cloud GPUs and Slurm supercomputers."
+---
+
 # Batuta
 
 This page explains what Batuta is and where its name comes from, shows how its parts fit together and suggests a reading path through the rest of the documentation.
