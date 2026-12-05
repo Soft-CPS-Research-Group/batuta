@@ -11,6 +11,10 @@ Users and programs talk to the Job Orchestrator through the **Execution API**. T
 
 ![Batuta architecture. Scripts, MCP clients and the web console submit jobs and retrieve results through the Execution API. Worker Agents claim jobs, run them locally with Docker or submit them to a remote scheduler, and report status and outputs.](images/batuta-architecture.png)
 
+The optional web console shows jobs, workers and the queue in one view.
+
+![The Batuta web console. A Hello Batuta job runs at 25% progress on the local Docker worker, which is online. The queue is empty.](images/console/console-jobs-running.png)
+
 ## Where to start
 
 Follow the pages in this order if Batuta is new to you.

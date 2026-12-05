@@ -33,8 +33,9 @@ If port 18011 is in use, run `python3 quickstart.py init --port 18012` on a fres
 
 `python3 quickstart.py init` writes private settings and refuses to overwrite them if they already exist.
 
-- `.env` holds a random Compose project name, the worker ID (the project name followed by `-cpu`), the data folder `.local/data`, the API port, a generated database password, a generated execution token and the component revisions copied from `versions.env`.
-- `.local/clients.json` registers one execution client called `demo`. It stores only the SHA-256 hash of the token and grants the client the namespace `demo`.
+- `.env` holds a random Compose project name, the worker ID (the project name followed by `-cpu`), the data folder `.local/data`, the API port, a generated database password, a generated execution token, the user that runs the web console and the component revisions copied from `versions.env`.
+- `.local/clients.json` registers one execution client called `demo`. It stores only the SHA-256 hash of the token, grants the client the namespace `demo` and gives it the input root `inputs/` in the shared data folder.
+- `.local/data/inputs` is the folder for local datasets, which the [web console](console.md#datasets) can register as snapshots.
 
 `docker compose build` builds three images. The Job Orchestrator and the Worker Agent are built from the exact source revisions in `versions.env`. The `hello-image` service builds the example job from `examples/hello`.
 

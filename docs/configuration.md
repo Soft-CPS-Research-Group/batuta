@@ -42,13 +42,13 @@ The clients file maps each client ID to its record.
   "demo": {
     "token_sha256": "<SHA-256 of the token>",
     "namespaces": ["demo"],
-    "input_root": "/opt/opeva_shared_data/datasets/inputs",
+    "input_root": "/opt/opeva_shared_data/inputs",
     "operator": false
   }
 }
 ```
 
-`namespaces` may contain `"*"` to grant every namespace. `input_root` is optional. `POST /inputs` requires it and accepts only folders below it. `operator` is optional and allows worker administration routes. The quickstart writes a file with the first two fields.
+`namespaces` may contain `"*"` to grant every namespace. `input_root` is optional. `POST /inputs` requires it and accepts only folders below it. `operator` is optional and allows worker administration routes. The quickstart writes a file with the first three fields.
 
 ### Workers and dispatch
 
@@ -285,6 +285,7 @@ The script commands are `start` (or `serve`), `stop` (with `--force` to kill the
 | `BATUTA_PORT` | API port on the loopback address, `18011` by default. |
 | `BATUTA_DB_PASSWORD` | Generated PostgreSQL password. |
 | `BATUTA_TOKEN` | Generated execution token of the `demo` client. |
+| `BATUTA_CONSOLE_USER` | User and group that run the web console container, set to the user who ran `init`. |
 | `BATUTA_ORCHESTRATOR_SOURCE` and `BATUTA_WORKER_SOURCE` | Pinned component sources, copied from `versions.env`. |
 
-The web console reads `BATUTA_CONSOLE_PORT` (default `18080`) and `BATUTA_CONSOLE_NAMESPACE` (default `demo`) from `.env`. The MCP server reads `BATUTA_URL`, `BATUTA_TOKEN` and `BATUTA_DOWNLOAD_DIR`, as described on the [MCP client](mcp.md) page. The Job Orchestrator's command-line client reads `EXECUTION_URL` and `EXECUTION_TOKEN`.
+The web console also reads `BATUTA_CONSOLE_PORT` (default `18080`) and `BATUTA_CONSOLE_NAMESPACE` (default `demo`) from `.env`. `python3 quickstart.py enable-inputs` adds the input root and `BATUTA_CONSOLE_USER` to a quickstart created before local dataset folders existed. The MCP server reads `BATUTA_URL`, `BATUTA_TOKEN` and `BATUTA_DOWNLOAD_DIR`, as described on the [MCP client](mcp.md) page. The Job Orchestrator's command-line client reads `EXECUTION_URL` and `EXECUTION_TOKEN`.

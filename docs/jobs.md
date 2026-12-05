@@ -46,7 +46,7 @@ The Job Orchestrator combines `JOB_IMAGE_REPOSITORY` with the `image_tag` of the
 All paths are relative to `/api/execution/v1`. Send the execution token in the header `Authorization: Bearer <token>`.
 
 1. **Check workers.** `GET /hosts` lists the workers, whether each is online and its capacity.
-2. **Register inputs (optional).** For a dataset folder under the client's input root, send `POST /inputs` with `relative_path` and `sha256`. Use the returned name and hash in the submission. The input root is the `input_root` entry of the client in the clients file.
+2. **Register inputs (optional).** For a dataset folder under the client's input root, send `POST /inputs` with `relative_path` and `sha256`. Use the returned name and hash in the submission. The input root is the `input_root` entry of the client in the clients file. In the quickstart it is `.local/data/inputs`, and the [web console](console.md#datasets) registers folders there for you.
 3. **Submit.** Send `POST /jobs` with these fields.
 
    | Field | Required | Meaning |
