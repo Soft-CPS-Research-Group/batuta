@@ -26,7 +26,7 @@ JOB_ROUTE = re.compile(
 HOST = re.compile(r"(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?", re.IGNORECASE)
 MAX_SUBMISSION = 1024 * 1024
 SUBMISSION_FIELDS = {"job_name", "config", "image_tag", "target_host", "target_worker_profile",
-                     "idempotency_key"}
+                     "idempotency_key", "inputs"}
 
 
 class NoRedirects(HTTPRedirectHandler):

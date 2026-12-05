@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Batuta · Execution console</title>
+  <title>Batuta</title>
   <link rel="icon" href="/batuta-logo-maestro.png" type="image/png">
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
@@ -13,103 +13,175 @@
   <header class="masthead">
     <div class="frame masthead-inner">
       <img class="brand" src="/batuta-logo-maestro.png" alt="Batuta" width="172" height="57">
+      <nav class="navigation" aria-label="Batuta">
+        <a href="#jobs" data-view="jobs" aria-current="page">Jobs</a>
+        <a href="#datasets" data-view="datasets">Datasets</a>
+        <a href="#configs" data-view="configs">Configs</a>
+      </nav>
       <span class="connection" id="connection" role="status">Connecting to Orchestrator…</span>
     </div>
   </header>
 
   <main class="frame">
-    <div class="titlebar">
-      <div>
-        <h1>Execution console</h1>
-        <p id="namespace" class="muted" hidden></p>
+    <section id="jobs-view" aria-labelledby="jobs-title">
+      <div class="page-heading">
+        <h1 id="jobs-title">Jobs</h1>
+        <button id="new-job" type="button" class="button primary" disabled>New job</button>
       </div>
-      <button id="refresh" type="button" class="button secondary">Refresh</button>
-    </div>
-
-    <div class="workspace">
-      <section class="monitor" aria-labelledby="activity-title">
-        <h2 id="activity-title">Activity</h2>
-        <div class="views" aria-label="Activity views" role="group">
-          <button type="button" data-view="jobs" aria-pressed="true" aria-controls="activity">Jobs</button>
-          <button type="button" data-view="queue" aria-pressed="false" aria-controls="activity">Queue <span id="queue-count" hidden></span></button>
-          <button type="button" data-view="hosts" aria-pressed="false" aria-controls="activity">Workers</button>
-        </div>
-        <div id="activity" class="activity">
-          <p id="activity-message" class="panel-message" role="status">Loading jobs…</p>
+      <div class="workspace">
+        <section class="panel jobs-panel" aria-label="Job list">
+          <div class="filters">
+            <input id="job-search" type="search" aria-label="Search jobs" placeholder="Search jobs">
+            <select id="job-status" aria-label="Filter jobs by status">
+              <option value="">All statuses</option>
+            </select>
+            <span id="job-count" class="muted" hidden></span>
+          </div>
+          <p id="jobs-message" class="panel-message" role="status">Loading jobs…</p>
           <div class="table-wrap">
-            <table id="activity-table" hidden>
-              <thead></thead>
-              <tbody></tbody>
+            <table id="jobs-table" aria-label="Jobs" role="table" hidden>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">Job</th>
+                  <th scope="col" role="columnheader">Status</th>
+                  <th scope="col" role="columnheader">Progress</th>
+                  <th scope="col" role="columnheader">Worker</th>
+                  <th scope="col" role="columnheader">Actions</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup"></tbody>
             </table>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="launch" aria-labelledby="launch-title">
-        <div class="section-title">
-          <h2 id="launch-title">Launch a job</h2>
-          <button class="text-button" id="example" type="button" disabled>Load Hello Batuta</button>
-        </div>
-        <form id="launch-form">
-          <label for="job-name">Job name</label>
-          <input id="job-name" name="name" maxlength="160" required>
-          <div class="field-pair">
-            <div>
-              <label for="image-tag">Image tag</label>
-              <input id="image-tag" name="image" maxlength="128" placeholder="Default">
-            </div>
-            <div>
-              <label for="target">Destination</label>
-              <select id="target" name="target">
-                <option value="">Automatic</option>
-                <option value="profile:cpu">CPU profile</option>
-                <option value="profile:gpu">GPU profile</option>
-              </select>
-            </div>
-          </div>
-          <label for="config">Configuration <small>JSON object</small></label>
-          <textarea id="config" name="config" rows="6" spellcheck="false" required></textarea>
-          <div class="form-actions">
-            <button type="submit" class="button primary" id="submit" disabled>Submit job</button>
-            <p id="submission-message" role="status" hidden></p>
-          </div>
-        </form>
-      </section>
-
-      <section class="inspector" aria-labelledby="inspector-title">
-        <div class="section-title">
-          <h2 id="inspector-title" tabindex="-1">Job details</h2>
-          <span id="detail-status" hidden></span>
-        </div>
-        <p id="detail-empty" class="panel-message">Select a job to inspect its progress, logs and artifacts.</p>
-        <div id="detail-content" hidden>
-          <div class="job-identity">
-            <strong id="detail-name"></strong>
-            <code id="detail-id"></code>
-          </div>
-          <p id="detail-error" class="error" role="status" hidden></p>
-          <div class="progress-view">
+        <aside class="sidebar" aria-label="Execution status">
+          <section class="panel side-panel" aria-labelledby="workers-title">
             <div class="section-title">
-              <h3>Progress</h3>
-              <span id="progress-value" hidden></span>
+              <h2 id="workers-title">Workers</h2>
+              <span id="workers-count" class="muted" hidden></span>
             </div>
-            <progress id="progress-bar" aria-label="Job progress" max="100" hidden></progress>
-            <p id="progress-message" class="muted" hidden></p>
-            <pre id="progress-data" tabindex="0" hidden></pre>
-          </div>
-          <details id="logs">
-            <summary>Logs</summary>
-            <p id="logs-message" class="muted" role="status" hidden></p>
-            <pre id="log-output" tabindex="0" hidden></pre>
-          </details>
-          <details id="artifacts">
-            <summary>Artifacts</summary>
-            <p id="artifacts-message" class="muted" role="status" hidden></p>
-            <ul id="artifact-list" class="file-list" hidden></ul>
-          </details>
-        </div>
+            <p id="workers-message" class="panel-message" role="status">Loading workers…</p>
+            <ul id="worker-list" class="side-list" hidden></ul>
+          </section>
+          <section class="panel side-panel" aria-labelledby="queue-title">
+            <div class="section-title">
+              <h2 id="queue-title">Queue</h2>
+              <span id="queue-count" class="count" hidden></span>
+            </div>
+            <p id="queue-message" class="panel-message" role="status">Loading queue…</p>
+            <ul id="queue-list" class="side-list" hidden></ul>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="datasets-view" aria-labelledby="datasets-title" hidden>
+      <div class="page-heading">
+        <h1 id="datasets-title">Datasets</h1>
+        <button id="use-input" type="button" class="button primary" disabled>Use a registered input</button>
+      </div>
+      <p class="page-note">Immutable input snapshots used by your jobs.</p>
+      <section class="panel resource-panel" aria-label="Dataset snapshots">
+        <p id="datasets-message" class="panel-message" role="status">Loading datasets…</p>
+        <ul id="dataset-list" class="resource-list" hidden></ul>
       </section>
-    </div>
+    </section>
+
+    <section id="configs-view" aria-labelledby="configs-title" hidden>
+      <div class="page-heading">
+        <h1 id="configs-title">Configs</h1>
+        <label class="button secondary file-button">
+          <input id="import-config" type="file" accept=".json,application/json" disabled>
+          Import JSON
+        </label>
+      </div>
+      <p id="import-message" class="error" role="status" hidden></p>
+      <div class="catalog">
+        <section class="panel resource-panel" aria-labelledby="examples-title">
+          <div class="section-title"><h2 id="examples-title">Examples</h2></div>
+          <ul class="resource-list">
+            <li>
+              <div><strong>Hello Batuta</strong><small>JSON · Example configuration</small></div>
+              <button id="use-example" class="button secondary compact" type="button" disabled>Use in job</button>
+            </li>
+          </ul>
+        </section>
+
+        <section class="panel resource-panel" aria-labelledby="resolved-title">
+          <div class="section-title"><h2 id="resolved-title">Resolved configurations</h2></div>
+          <p id="configs-message" class="panel-message" role="status">Loading configurations…</p>
+          <ul id="config-list" class="resource-list" hidden></ul>
+          <section id="config-detail" class="config-detail" aria-labelledby="config-detail-title" hidden>
+            <div class="section-title">
+              <h3 id="config-detail-title" tabindex="-1"></h3>
+              <a id="config-download" download>Download YAML</a>
+            </div>
+            <p id="config-preview-message" class="panel-message" role="status" hidden></p>
+            <pre id="config-preview" tabindex="0" hidden></pre>
+          </section>
+        </section>
+      </div>
+    </section>
   </main>
+
+  <dialog id="launch-dialog" aria-labelledby="launch-title">
+    <div class="section-title">
+      <h2 id="launch-title">New job</h2>
+      <button id="close-job" type="button" class="button secondary compact">Close</button>
+    </div>
+    <form id="launch-form">
+      <label for="job-name">Job name</label>
+      <input id="job-name" name="name" maxlength="160" required>
+      <div class="field-pair">
+        <div>
+          <label for="image-tag">Image tag</label>
+          <input id="image-tag" name="image" maxlength="128" placeholder="Default">
+        </div>
+        <div>
+          <label for="target">Destination</label>
+          <select id="target" name="target">
+            <option value="">Automatic</option>
+            <option value="profile:cpu">CPU profile</option>
+            <option value="profile:gpu">GPU profile</option>
+          </select>
+        </div>
+      </div>
+      <div class="section-title config-label">
+        <label for="config">Configuration <small>JSON object</small></label>
+        <button class="text-button" id="example" type="button">Load Hello Batuta</button>
+      </div>
+      <textarea id="config" name="config" rows="6" spellcheck="false" required></textarea>
+      <details id="job-inputs">
+        <summary>Dataset inputs</summary>
+        <label for="input-refs">Registered snapshot references <small>JSON array</small></label>
+        <p class="muted input-help" id="input-help">Use the name and SHA-256 returned by the Execution API when an input is registered. Reference the snapshot in the configuration if your image expects it.</p>
+        <textarea id="input-refs" aria-describedby="input-help" rows="3" spellcheck="false" placeholder='[{"name":"…","sha256":"…"}]'></textarea>
+      </details>
+      <div class="form-actions">
+        <button type="submit" class="button primary" id="submit">Submit job</button>
+        <p id="submission-message" role="status" hidden></p>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="output-dialog" aria-labelledby="output-title">
+    <div class="section-title">
+      <h2 id="output-title"></h2>
+      <button id="close-output" type="button" class="button secondary compact">Close</button>
+    </div>
+    <code id="output-id" class="row-note"></code>
+    <div class="output-views" role="group" aria-label="Job outputs">
+      <button type="button" class="button secondary compact" data-output="logs" aria-controls="job-logs">Logs</button>
+      <button type="button" class="button secondary compact" data-output="artifacts" aria-controls="job-artifacts">Artifacts</button>
+    </div>
+    <section id="job-logs" aria-label="Logs" hidden>
+      <p id="logs-message" class="muted panel-message" role="status" hidden></p>
+      <pre id="log-output" tabindex="0" hidden></pre>
+    </section>
+    <section id="job-artifacts" aria-label="Artifacts" hidden>
+      <p id="artifacts-message" class="muted panel-message" role="status" hidden></p>
+      <ul id="artifact-list" class="file-list" hidden></ul>
+    </section>
+  </dialog>
+  <p id="job-notification" class="visually-hidden" role="status"></p>
 </body>
 </html>
