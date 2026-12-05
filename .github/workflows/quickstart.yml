@@ -1,0 +1,20 @@
+name: Batuta quickstart
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quickstart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 quickstart.py init
+      - run: docker compose build hello-image orchestrator worker
+      - run: docker compose up -d --wait --no-build
+      - run: python3 quickstart.py verify
+      - if: failure()
+        run: docker compose logs --tail=80
+      - if: always()
+        run: docker compose down --volumes

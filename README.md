@@ -1,0 +1,32 @@
+# Batuta
+
+Batuta dispatches research experiments to the computers a group already has. The Job Orchestrator records submissions, manages the queue and serves artifacts. Worker Agents run jobs through Docker, Union or Slurm and report their progress back to the Orchestrator.
+
+![Batuta architecture](docs/images/batuta-architecture.png)
+
+The quickstart runs PostgreSQL, the Orchestrator and one CPU Docker worker on a single Linux host. The example uses generated local credentials and a tiny job that writes one JSON result. It needs Python 3, Git, Docker Engine and Docker Compose v2. Docker must be reachable through the local Unix socket. Use a trusted machine for the worker because it controls that Docker daemon.
+
+## Install and run the example
+
+Clone this repository and run these commands from its root.
+
+```sh
+python3 quickstart.py init
+docker compose build hello-image orchestrator worker
+docker compose up -d --wait --no-build
+python3 quickstart.py verify
+```
+
+The check signs in with the generated execution token, waits for the worker, submits a job, verifies that an identical request returns the same ID, waits for the job to finish and downloads `results/hello.json`. The API listens at `http://127.0.0.1:18011`. Use `python3 quickstart.py init --port 18012` on a fresh checkout if that port is in use.
+
+```sh
+docker compose ps
+docker compose logs worker
+docker compose down
+```
+
+Compose keeps the PostgreSQL volume and the shared files under `.local/data` when you stop the stack. Keep the port and worker API on trusted networks. For a multi-host installation, see the [worker deployment guide](docs/workers.md).
+
+## Source and reproducibility
+
+This repository contains the example environment and documentation. The [Job Orchestrator](https://github.com/Soft-CPS-Research-Group/job_orchestrator_agent) and [Worker Agent](https://github.com/Soft-CPS-Research-Group/job_worker_agent) contain the implementation. [versions.env](versions.env) records the source revisions used by the quickstart. Cite the corresponding [Batuta release](https://github.com/Soft-CPS-Research-Group/batuta/releases) for a reproducible installation.

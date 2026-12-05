@@ -1,0 +1,63 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: batuta
+      POSTGRES_PASSWORD: ${BATUTA_DB_PASSWORD:?Run python3 quickstart.py init}
+      POSTGRES_DB: batuta
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "batuta", "-d", "batuta"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  orchestrator:
+    build: ${BATUTA_ORCHESTRATOR_SOURCE:?Set the Orchestrator revision}
+    environment:
+      AVAILABLE_HOSTS: '["${BATUTA_WORKER_ID}"]'
+      JOB_DATABASE_URL: postgresql+psycopg2://batuta:${BATUTA_DB_PASSWORD}@db:5432/batuta
+      EXECUTION_CLIENTS_FILE: /etc/batuta/clients.json
+      WORKER_SHARED_DATA_HOST: ${BATUTA_DATA_DIR}
+      DEFAULT_JOB_IMAGE: ${COMPOSE_PROJECT_NAME}/hello:1
+      JOB_IMAGE_REPOSITORY: ${COMPOSE_PROJECT_NAME}/hello
+      JOB_EMAIL_NOTIFICATIONS_ENABLED: "false"
+      CONTAINER_NAME_PREFIX: ${COMPOSE_PROJECT_NAME}
+    volumes:
+      - ${BATUTA_DATA_DIR}:/opt/opeva_shared_data
+      - ./.local/clients.json:/etc/batuta/clients.json:ro
+    ports:
+      - "127.0.0.1:${BATUTA_PORT:-18011}:8011"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8011/health', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+
+  worker:
+    build: ${BATUTA_WORKER_SOURCE:?Set the Worker Agent revision}
+    environment:
+      WORKER_ID: ${BATUTA_WORKER_ID}
+      OPEVA_SERVER: http://orchestrator:8011
+      OPEVA_SHARED_DIR: /opt/opeva_shared_data
+      WORKER_EXECUTOR: docker
+      WORKER_DOCKER_PULL_POLICY: never
+      WORKER_IMAGE: ${COMPOSE_PROJECT_NAME}/hello:1
+    volumes:
+      - ${BATUTA_DATA_DIR}:/opt/opeva_shared_data
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      orchestrator:
+        condition: service_healthy
+
+  hello-image:
+    profiles: [build]
+    image: ${COMPOSE_PROJECT_NAME}/hello:1
+    build: ./examples/hello
+
+volumes:
+  database:
