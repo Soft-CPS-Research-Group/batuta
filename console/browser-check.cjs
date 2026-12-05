@@ -21,40 +21,60 @@ async function check() {
     assert.equal(await logo.getAttribute("src"), "/batuta-logo-maestro.png");
     assert.ok(await logo.evaluate((img) => img.naturalWidth > 0));
 
-    await page.getByRole("button", { name: "Workers", exact: true }).click();
-    await page.getByRole("cell", { name: "Online", exact: true }).waitFor({ timeout: 70000 });
-    await page.getByRole("button", { name: /^Queue/ }).click();
+    const workers = page.getByRole("region", { name: "Workers", exact: true });
+    await workers.getByText("Online", { exact: true }).waitFor({ timeout: 70000 });
     await page.getByText("The queue is empty.", { exact: true }).waitFor();
-    await page.getByRole("button", { name: "Jobs", exact: true }).click();
 
+    await page.getByRole("button", { name: "New job", exact: true }).click();
     await page.getByRole("button", { name: "Load Hello Batuta", exact: true }).click();
     await page.getByRole("button", { name: "Submit job", exact: true }).click();
-    await page.getByText("Submitted Hello Batuta.", { exact: true }).waitFor();
-    const id = await page.locator("#detail-id").innerText();
+    const hello = page.getByRole("row").filter({ has: page.getByText("Hello Batuta", { exact: true }) });
+    await hello.waitFor();
+    const id = await hello.locator("code").innerText();
     assert.match(id, /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
-    const status = (text) => page.locator("#detail-status").filter({ hasText: new RegExp(`^${text}$`) });
-    await status("Running").waitFor({ timeout: 90000 });
-    await page.getByText("25%", { exact: true }).waitFor();
+    await hello.getByText("Running", { exact: true }).waitFor({ timeout: 90000 });
+    await hello.getByText("25%", { exact: true }).waitFor();
+    assert.equal(await hello.getByRole("progressbar", { name: "Progress for Hello Batuta" }).getAttribute("value"), "25");
     console.log(`Observed Running and 25% progress for ${id}.`);
 
-    await status("Finished").waitFor({ timeout: 90000 });
-    await page.getByText("100%", { exact: true }).waitFor();
-    await page.getByText("Logs", { exact: true }).click();
-    await page.getByText("Hello from Batuta", { exact: false }).waitFor();
-    await page.getByText("Artifacts", { exact: true }).click();
+    await hello.getByText("Finished", { exact: true }).waitFor({ timeout: 90000 });
+    await hello.getByText("100%", { exact: true }).waitFor();
+    assert.equal(await page.getByRole("dialog").count(), 0);
+    await hello.getByRole("button", { name: "Logs for Hello Batuta", exact: true }).click();
+    const outputs = page.getByRole("dialog", { name: "Hello Batuta", exact: true });
+    await outputs.getByText("Hello from Batuta", { exact: false }).waitFor();
+    await outputs.getByRole("button", { name: "Artifacts", exact: true }).click();
     const [download] = await Promise.all([
       page.waitForEvent("download"),
-      page.getByRole("link", { name: "results/hello.json", exact: true }).click(),
+      outputs.getByRole("link", { name: "results/hello.json", exact: true }).click(),
     ]);
     assert.equal(download.suggestedFilename(), "hello.json");
     assert.equal(new URL(download.url()).pathname, `/api/artifacts/${id}/results/hello.json`);
     assert.deepEqual(JSON.parse(await readFile(await download.path(), "utf8")), { hello: "Batuta", job_id: id });
+    await outputs.getByRole("button", { name: "Close", exact: true }).click();
     console.log(`Verified Finished, logs and results/hello.json for ${id}.`);
 
-    await page.getByLabel("Job name", { exact: true }).fill("Custom Batuta job");
+    await page.getByRole("link", { name: "Datasets", exact: true }).click();
+    await page.getByText("Datasets appear here after a job uses a registered input.").waitFor();
+    await page.getByRole("button", { name: "Use a registered input", exact: true }).click();
+    await page.getByLabel(/^Registered snapshot references/).waitFor();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+
+    await page.getByRole("link", { name: "Jobs", exact: true }).click();
+    await hello.getByRole("button", { name: "Config for Hello Batuta", exact: true }).click();
+    await page.locator("#config-preview").filter({ hasText: "message: hello" }).waitFor();
+    assert.equal(await page.getByRole("link", { name: "Download YAML", exact: true }).getAttribute("href"),
+      `/api/artifacts/${id}/config.resolved.yaml`);
+
+    await page.getByLabel("Import JSON", { exact: true }).setInputFiles({
+      name: "Custom Batuta job.json",
+      mimeType: "application/json",
+      buffer: Buffer.from('{"message":"custom"}'),
+    });
+    await page.getByRole("dialog", { name: "New job", exact: true }).waitFor();
+    assert.equal(await page.getByLabel("Job name", { exact: true }).inputValue(), "Custom Batuta job");
     await page.getByLabel("Image tag", { exact: true }).fill("1");
     await page.getByLabel("Destination", { exact: true }).selectOption({ label: "CPU profile" });
-    await page.getByLabel(/^Configuration/).fill('{"message":"custom"}');
     const [submission] = await Promise.all([
       page.waitForResponse((response) =>
         new URL(response.url()).pathname === "/api/jobs" && response.request().method() === "POST"),
@@ -67,8 +87,8 @@ async function check() {
     assert.equal(custom.image_tag, "1");
     assert.equal(custom.target_worker_profile, "cpu");
     assert.notEqual(custom.job_id, id);
-    await page.locator("#detail-id").filter({ hasText: custom.job_id }).waitFor();
-    await status("Finished").waitFor({ timeout: 90000 });
+    const customRow = page.getByRole("row").filter({ hasText: custom.job_id });
+    await customRow.getByText("Finished", { exact: true }).waitFor({ timeout: 90000 });
 
     assert.deepEqual(pageErrors, []);
     assert.ok(executionRequests.some((request) => request.method() === "POST"));
