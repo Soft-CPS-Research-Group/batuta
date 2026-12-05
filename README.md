@@ -4,6 +4,8 @@
 
 Batuta dispatches research experiments to the computers a group already has. The Job Orchestrator records submissions, manages the queue and serves artifacts. Worker Agents run jobs through Docker, Union or Slurm and report their progress back to the Orchestrator.
 
+**Documentation:** [soft-cps-research-group.github.io/batuta](https://soft-cps-research-group.github.io/batuta/) covers the quickstart, concepts, worker deployment, configuration and troubleshooting. Its sources are in [docs/](docs/).
+
 ![Batuta architecture. Scripts, MCP clients and the web console submit jobs and retrieve results through the Execution API. Worker Agents claim jobs, run them locally with Docker or submit them to a remote scheduler, and report status and outputs.](docs/images/batuta-architecture.png)
 
 The quickstart runs PostgreSQL, the Orchestrator and one CPU Docker worker on a single Linux host. The example uses generated local credentials and a tiny job that writes one JSON result. It needs Python 3, Git, Docker Engine and Docker Compose v2. Docker must be reachable through the local Unix socket. Use a trusted machine for the worker because it controls that Docker daemon.
@@ -27,65 +29,23 @@ docker compose logs worker
 docker compose down
 ```
 
-Compose keeps the PostgreSQL volume and the shared files under `.local/data` when you stop the stack. Keep the port and worker API on trusted networks. For a multi-host installation, see the [worker deployment guide](docs/workers.md).
+Compose keeps the PostgreSQL volume and the shared files under `.local/data` when you stop the stack. Keep the port and worker API on trusted networks. For a multi-host installation, see [Deploy workers](https://soft-cps-research-group.github.io/batuta/workers.html).
 
 ## Optional web console
 
-On a fresh checkout, initialise the local settings and build the quickstart images. If you already ran the quickstart, keep your existing settings and rebuild the Hello image if it predates the console.
+The web console runs next to the quickstart and lets you submit jobs, follow their progress, read logs, download artifacts and attach local datasets from a browser.
 
 ```sh
-python3 quickstart.py init
-docker compose build hello-image orchestrator worker
 docker compose --profile console up -d --wait --build
 ```
 
-Open [http://127.0.0.1:18080](http://127.0.0.1:18080). On **Jobs**, wait for the local Docker worker to show as **Online** on the right, above the **Queue**. Select **New job**, **Load Hello Batuta**, and then **Submit job**. The example runs for about ten seconds. Follow its status and progress in the job row. When the status reads **Finished**, use that row’s **Logs** to see the greeting and **Artifacts** to download `results/hello.json`. Its `job_id` matches the ID in the row.
+Open [http://127.0.0.1:18080](http://127.0.0.1:18080). The [web console guide](https://soft-cps-research-group.github.io/batuta/console.html) walks through Hello Batuta, your own YAML jobs and local datasets.
 
-To run your own job, import a YAML or JSON file in **New job**, choose an image tag from the Orchestrator’s configured repository, and select a worker or a CPU or GPU profile. Leaving the tag blank uses the Orchestrator’s default image. **Automatic** delegates the destination to the Orchestrator. Use an image that is available to the selected worker and accepts the Batuta job arguments. In the quickstart, tag a locally installed job image as `<compose-project>/hello:<tag>`. **Queue** shows pending jobs visible to the execution client, and **Jobs** shows its history in the configured namespace.
-
-Batuta ships with the **Hello Batuta** configuration. Open **Configs** or use a job row’s **Config** action to preview or download its resolved YAML. The configuration fields and dataset format need to match the job image.
-
-Unzip a dataset export into `.local/data/inputs` as one folder. For CityLearn, put `schema.json` at that folder’s root. Select the folder under **Dataset** in the launcher. Importing a configuration preselects a matching local folder or a single registered snapshot when it matches `dataset_name`. On submission, the console registers an immutable snapshot and updates any top-level or `simulator` fields named `dataset_name` and `dataset_path` in the submitted configuration. Open **Datasets** to reuse a snapshot from an earlier job. **Advanced dataset inputs** accepts names and SHA-256 digests for other registered snapshots. [Execution API input contract](https://github.com/Soft-CPS-Research-Group/job_orchestrator_agent/blob/ecdfbfd29aa2ab78570d74c3ed014cd63f802c80/docs/execution-boundary.md)
-
-For an existing quickstart created before local dataset folders were supported, run this once while the local worker is idle.
-
-```sh
-python3 quickstart.py enable-inputs
-docker compose --profile console build console
-docker compose --profile console up -d --wait --no-deps --force-recreate orchestrator console
-```
-
-The console server uses the generated `BATUTA_TOKEN` from `.env` to call Execution API v1. The browser uses the console’s local HTTP origin. Anyone who can reach the console can act with that execution client’s permissions, so use it on a trusted local machine. The published address is loopback. Set `BATUTA_CONSOLE_PORT` in `.env` to change the port, or `BATUTA_CONSOLE_NAMESPACE` to select another namespace granted to the token. The quickstart grants `demo`.
-
-Stop just the console or take down the quickstart stack.
-
-```sh
-docker compose --profile console stop console
-# Or stop the entire stack:
-docker compose --profile console down
-```
-
-### Try a YAML job with a local dataset
-
-With the console running, create a small dataset and a matching configuration from the repository root.
-
-```sh
-mkdir -p .local/data/inputs/demo-dataset
-printf '%s\n' '{"message":"Hello from a local dataset"}' > .local/data/inputs/demo-dataset/schema.json
-cat > .local/demo-dataset.yaml <<'YAML'
-message: hello
-dataset_name: demo-dataset
-dataset_path: ./datasets/demo-dataset/schema.json
-YAML
-```
-
-In **New job**, select **Import YAML or JSON** and open `.local/demo-dataset.yaml`. The **Dataset** field should preselect `demo-dataset`. Enter `1` for **Image tag** and select **Submit job**.
-
-After the job finishes, open **Config** in its row. The resolved dataset name starts with `execution_` and the path points to `schema.json` in that snapshot. **Datasets** lists `demo-dataset` under **Registered snapshots**. The Hello image writes `results/hello.json` with its standard greeting. This example verifies dataset registration and binding. Use a job image that reads the dataset to run a workload against it.
+![The Batuta web console. A Hello Batuta job runs at 25% progress on the local Docker worker, which is online.](docs/images/console/console-jobs-running.png)
 
 ## Optional MCP server
 
-The local MCP server lets an MCP client submit jobs, inspect status and logs, and download artifacts. It uses the same Execution API as the quickstart and the web console. See the [MCP guide](docs/mcp.md) to connect a client and run Hello Batuta.
+The local MCP server lets an MCP client submit jobs, inspect status and logs, and download artifacts. It uses the same Execution API as the quickstart and the web console. See the [MCP guide](https://soft-cps-research-group.github.io/batuta/mcp.html) to connect a client and run Hello Batuta.
 
 ## Source and reproducibility
 

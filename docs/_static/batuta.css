@@ -1,0 +1,17 @@
+/* Keep figures readable on wide screens and inside the narrow theme column. */
+.rst-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* The logo is wide, so give it room in the sidebar. */
+.wy-side-nav-search .wy-dropdown > a img.logo,
+.wy-side-nav-search > a img.logo {
+  max-width: 80%;
+}
+
+/* Let long descriptions in reference tables wrap instead of scrolling sideways. */
+.wy-table-responsive table td,
+.wy-table-responsive table th {
+  white-space: normal;
+}
