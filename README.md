@@ -65,6 +65,24 @@ docker compose --profile console stop console
 docker compose --profile console down
 ```
 
+### Try a YAML job with a local dataset
+
+With the console running, create a small dataset and a matching configuration from the repository root.
+
+```sh
+mkdir -p .local/data/inputs/demo-dataset
+printf '%s\n' '{"message":"Hello from a local dataset"}' > .local/data/inputs/demo-dataset/schema.json
+cat > .local/demo-dataset.yaml <<'YAML'
+message: hello
+dataset_name: demo-dataset
+dataset_path: ./datasets/demo-dataset/schema.json
+YAML
+```
+
+In **New job**, select **Import YAML or JSON** and open `.local/demo-dataset.yaml`. The **Dataset** field should preselect `demo-dataset`. Enter `1` for **Image tag** and select **Submit job**.
+
+After the job finishes, open **Config** in its row. The resolved dataset name starts with `execution_` and the path points to `schema.json` in that snapshot. **Datasets** lists `demo-dataset` under **Registered snapshots**. The Hello image writes `results/hello.json` with its standard greeting. This example verifies dataset registration and binding. Use a job image that reads the dataset to run a workload against it.
+
 ## Optional MCP server
 
 The local MCP server lets an MCP client submit jobs, inspect status and logs, and download artifacts. It uses the same Execution API as the quickstart and the web console. See the [MCP guide](docs/mcp.md) to connect a client and run Hello Batuta.
