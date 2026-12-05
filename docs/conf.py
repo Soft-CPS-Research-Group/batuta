@@ -32,6 +32,9 @@ html_theme = "sphinx_rtd_theme"
 html_title = "Batuta documentation"
 html_logo = "images/batuta-logo-maestro.png"
 html_static_path = ["_static"]
+# Files copied unchanged to the site root, such as the Google Search Console
+# verification file.
+html_extra_path = ["_extra"]
 html_css_files = ["batuta.css"]
 html_show_sourcelink = False
 html_theme_options = {
