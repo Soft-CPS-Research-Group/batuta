@@ -34,9 +34,11 @@ A worker report that repeats the current state is accepted. A worker report with
 
 ## Attempts and durations
 
-Each dispatch of a job is an attempt with its own number and secret token. If a job returns to the queue, the next dispatch is a new attempt, and late reports from the old one are rejected. The figure follows one job that loses its first worker and finishes on a second one.
+Each dispatch of a job is an attempt with its own number and secret token. If a job returns to the queue, the next dispatch is a new attempt, and late reports from the old one are rejected. The figure follows one job on a cloud GPU service whose first attempt is lost before it runs. The job returns to the queue, and the second attempt on the same service finishes it.
 
-![The life of one job. The job is queued and dispatched to a lab server, whose heartbeats stop. The job returns to the queue, is dispatched again with a new attempt token, computes on a cloud GPU, copies its results back and finishes. A late report from the first attempt is rejected. Below, the durations are marked: earlier attempts, queue wait, compute, recovery and the total duration.](images/job-lifecycle.png)
+A retry does not always go to any worker. When a job's first attempt goes to a Docker worker, the job keeps each attempt's outputs in a separate folder, and its later attempts can only go to Docker workers, which support this.
+
+![The life of one job. The job is queued and dispatched to a cloud GPU service, whose worker stops sending heartbeats before the first attempt runs. The job returns to the queue, is dispatched again to the cloud GPU service with a new attempt token, computes, copies its results back and finishes. A late report from the first attempt is rejected. Below, the durations are marked: earlier attempts, queue wait, compute, recovery and the total duration.](images/job-lifecycle.png)
 
 `GET /jobs` reports these values for each job.
 

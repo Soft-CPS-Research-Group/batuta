@@ -4,7 +4,7 @@ This page explains the ideas you need to run Batuta beyond the quickstart. It st
 
 ## Experiments, jobs and attempts
 
-An **experiment** is the study you want to run. Batuta does not store experiments as separate objects. You run an experiment as one or more jobs. A job configuration can name its experiment and run in `metadata.experiment_name` and `metadata.run_name`, and the Job Orchestrator records these names with the job. Jobs without them are recorded as `UnnamedExperiment` and `UnnamedRun`.
+An **experiment** is one combination of code version, configuration, data and random seed. Submitting it creates one job. A group of experiments, for example one controller trained with several seeds, forms a study or a set of experiments. Batuta does not store experiments or studies as separate objects. A job configuration can carry names in `metadata.experiment_name` and `metadata.run_name`, and the Job Orchestrator records these names with the job. Jobs without them are recorded as `UnnamedExperiment` and `UnnamedRun`.
 
 A **job** is one submission. It has a job ID, a resolved configuration, a job image tag, an optional list of registered inputs and a destination. The destination is one of the following.
 
