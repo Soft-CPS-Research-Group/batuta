@@ -6,11 +6,12 @@ Read [Deploy workers](workers.md) first. It explains which revision to check out
 
 ## Prepare the Job Orchestrator machine
 
-The quickstart listens on the loopback address only and knows a single worker. Before other computers can join, the Job Orchestrator machine needs three changes.
+The quickstart listens on the loopback address only and knows a single worker. Before other computers can join, the Job Orchestrator machine needs four changes.
 
 1. **Reachable API.** Workers must reach port 8011 of the Job Orchestrator. If you start from the quickstart `compose.yaml`, publish the port on an address of the private network instead of `127.0.0.1`.
 2. **Known workers.** List every worker ID in `AVAILABLE_HOSTS`, for example `["lab-pc-01","laptop-01"]`. Add laptops and remote-submission workers to `REMOTE_WORKER_HOSTS` as well.
-3. **Shared data folder.** Keep the shared data folder at `/opt/opeva_shared_data` (the default of `VM_SHARED_DATA`) and export it over NFS to the computers that run Docker workers.
+3. **Execution clients.** Give each person or program that submits jobs its own token, as described in [Execution clients](configuration.md#execution-clients).
+4. **Shared data folder.** Keep the shared data folder at `/opt/opeva_shared_data` (the default of `VM_SHARED_DATA`) and export it over NFS to the computers that run Docker workers.
 
 If the Docker daemon on the Job Orchestrator machine sees the shared folder under a different path from the Job Orchestrator container, set `WORKER_SHARED_DATA_HOST` to the daemon's path. Docker workers started with the Compose file below replace that path with their own mount (`WORKER_REMAP_DATA_VOLUME=true`), so each computer can mount the folder wherever it likes.
 
@@ -49,7 +50,8 @@ Some details to keep in mind:
 
 - The Compose file mounts the Docker socket so that the agent can start job containers next to itself. Use a computer you trust with that access.
 - `WORKER_JOB_IMAGE` is only a fallback. The Job Orchestrator normally names the job image in each dispatch.
-- By default the worker pulls the job image before each run (`WORKER_DOCKER_PULL_POLICY=always`), so the image must be in a registry the computer can reach. Set the policy to `if-not-present` or `never` for images that exist only locally.
+- The worker tries to pull the job image before each run. If the pull fails, it logs a warning and uses the local copy when one exists, so an image built only on this computer still runs.
+- `docker-compose.local.yml` passes a fixed list of settings to the agent, shown in the [Docker executor settings](configuration.md#docker-executor). To set others, such as `WORKER_MAX_ACTIVE_JOBS` or `WORKER_DOCKER_PULL_POLICY`, add them to the `environment` section with a Compose override file.
 - Add the NFS mount to `/etc/fstab` so that it returns after a reboot.
 - For several computers, build the agent image from the same recorded revision on each one, or push it once and use its digest everywhere.
 
@@ -76,12 +78,13 @@ The settings live in the private file `.local-worker.env`, which Git ignores.
 test -e .local-worker.env || cp .local-worker.env.example .local-worker.env
 # Edit WORKER_ID, OPEVA_SERVER, NFS_SERVER, NFS_EXPORT, MOUNT_POINT,
 # VPN_CONNECTION (the NetworkManager profile name) and the GPU flags.
+docker build -t job_worker_agent:local .
 sudo scripts/local_worker.sh serve
 sudo scripts/local_worker.sh status
 sudo scripts/local_worker.sh logs
 ```
 
-`NFS_SERVER` has no default. The script stops with a message if it is empty. Set `VPN_CONNECTION` to the name of an existing NetworkManager profile. Leave it empty, or set `VPN_REQUIRED=0`, if the laptop reaches the network without a VPN. The [laptop helper settings](configuration.md#laptop-helper-script) lists every variable the script reads.
+The example file names the agent image `job_worker_agent:local` in `WORKER_AGENT_IMAGE`, which the `docker build` line creates. `NFS_SERVER` has no default. The script stops with a message if it is empty. Set `VPN_CONNECTION` to the name of an existing NetworkManager profile. Leave it empty, or set `VPN_REQUIRED=0`, if the laptop reaches the network without a VPN. The [laptop helper settings](configuration.md#laptop-helper-script) lists every variable the script reads.
 
 Add the laptop's worker ID to `REMOTE_WORKER_HOSTS` on the Job Orchestrator, so that a short VPN drop does not fail a running job straight away.
 

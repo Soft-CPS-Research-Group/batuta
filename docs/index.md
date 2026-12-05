@@ -1,8 +1,16 @@
 # Batuta
 
-This page explains what Batuta is, shows how its parts fit together and suggests a reading path through the rest of the documentation.
+This page explains what Batuta is and where its name comes from, shows how its parts fit together and suggests a reading path through the rest of the documentation.
 
-Batuta dispatches research experiments to the computers a group already has. It is the open-source job orchestrator of the SoftCPS research group at ISEP and INESC TEC. Batuta has two components:
+Batuta dispatches research experiments to the computers a group already has: lab computers, laptops, cloud GPUs and supercomputers. It was created by [Tiago Fonseca](https://github.com/calofonseca) at the [SoftCPS research group](https://www2.isep.ipp.pt/softcps/) (Software Technologies for Cyber-Physical Systems) of [ISEP](https://www.isep.ipp.pt/) and [INESC TEC](https://www.inesctec.pt/), and it is open source.
+
+## Why the name
+
+*Batuta* is the Portuguese word for a conductor's baton. A conductor does not play any instrument. With the baton, the conductor tells each musician when to come in, keeps everyone in time and brings the piece to its end. Batuta does the same for experiments. It does not run them itself. It decides which computer runs each job and when, starts the job's container there, follows its progress and collects the results when the job ends. The logo shows a conductor's hand holding a baton.
+
+## How it works
+
+Batuta has two components:
 
 - The **Job Orchestrator** is a FastAPI service backed by PostgreSQL. It records submissions, manages the queue, chooses a destination for each job and serves status, logs and artifacts.
 - A **Worker Agent** runs on or near each computer that executes jobs. It claims work from the Job Orchestrator, runs it with Docker, Union (hosted Flyte on cloud GPUs) or Slurm over SSH, and reports progress back.
@@ -35,6 +43,10 @@ This repository contains the quickstart, the examples, the documentation, the we
 - [Worker Agent](https://github.com/Soft-CPS-Research-Group/job_worker_agent)
 
 Batuta is released under the Apache License 2.0.
+
+## Authors
+
+Batuta was designed and developed by [Tiago Fonseca](https://github.com/calofonseca) at the [SoftCPS research group](https://www2.isep.ipp.pt/softcps/), ISEP and INESC TEC. To report a problem or suggest a change, open an issue in the [Batuta repository](https://github.com/Soft-CPS-Research-Group/batuta/issues).
 
 ```{toctree}
 :hidden:

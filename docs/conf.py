@@ -7,8 +7,8 @@ Build locally from the repository root:
 """
 
 project = "Batuta"
-author = "SoftCPS Research Group"
-copyright = "2026, SoftCPS Research Group"
+author = "Tiago Fonseca"
+copyright = "2026, Tiago Fonseca and the SoftCPS research group, ISEP and INESC TEC"
 
 extensions = [
     "myst_parser",

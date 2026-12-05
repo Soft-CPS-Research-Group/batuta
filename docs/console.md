@@ -33,8 +33,8 @@ Open [http://127.0.0.1:18080](http://127.0.0.1:18080). The header shows **Orches
 
 Select **New job** and fill in the launcher.
 
-- **Configuration.** Type a JSON object, or select **Import YAML or JSON** to load a file. The job name is taken from the file name.
-- **Image tag.** Choose a tag from the Job Orchestrator's configured repository. The field suggests tags used by earlier jobs. Leaving it blank uses the Job Orchestrator's default image. In the quickstart, tag a locally installed job image as `<compose-project>/hello:<tag>`.
+- **Configuration.** Type a JSON object, or select **Import YAML or JSON** to load a file. An imported file also sets the job name from its file name when the name field is empty or still holds the example name.
+- **Image tag.** Choose a tag from the Job Orchestrator's configured repository. The field suggests tags used by earlier jobs. Leaving it blank uses the tag `latest`. In the quickstart only the tag `1` exists, so enter `1`. To run another local image in the quickstart, tag it as `<compose-project>/hello:<tag>`.
 - **Destination.** Select a worker, the CPU or GPU profile, or **Automatic**, which lets the Job Orchestrator choose.
 - **Dataset.** Optionally select a local dataset folder or a registered snapshot, as described in the next section.
 

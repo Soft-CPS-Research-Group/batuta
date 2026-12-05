@@ -43,7 +43,7 @@ The continuous integration workflow `.github/workflows/quickstart.yml` runs the 
 Cite the release you used, with its version and the repository address, for example:
 
 ```text
-Batuta, version 0.1.1. SoftCPS Research Group, ISEP and INESC TEC.
+Tiago Fonseca. Batuta, version 0.1.1. SoftCPS research group, ISEP and INESC TEC.
 https://github.com/Soft-CPS-Research-Group/batuta/releases/tag/v0.1.1
 ```
 

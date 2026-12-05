@@ -42,6 +42,7 @@ A worker is online while its heartbeats arrive within `HOST_HEARTBEAT_TTL` secon
 | 403 | The namespace is not granted to the client, or the client has no `input_root` for `POST /inputs`. |
 | 409 | The idempotency key was already used with different content. Use a new key for a new request. |
 | 400 with `deucalion_options` | `deucalion_options` was sent without the Slurm worker as `target_host`. |
+| 400 with `dataset_name` or `dataset_path` | The configuration names a dataset that is not one of the job's registered inputs. |
 | 400 with an image tag | The Union image `<tag><suffix>` or the Singularity image for the tag was not found on Docker Hub. |
 
 ## A job stays queued
@@ -50,7 +51,7 @@ A queued job waits until a suitable worker has a free slot. `GET /queue` and `GE
 
 - The job names a `target_host` that is offline or busy.
 - The job needs a GPU, but no online worker reports GPU support. Set `WORKER_ENABLE_GPU=true` on GPU workers.
-- The job asks for the `cpu` profile. Workers that report GPU support do not take CPU-profile jobs, except the Slurm worker.
+- The job asks for the `cpu` profile. Workers that report GPU support, including cloud workers, do not take CPU-profile jobs.
 - The job is meant for the Slurm worker but has no `target_host`. The Slurm worker takes only jobs addressed to it.
 - The Slurm worker has reached `DEUCALION_MAX_ACTIVE_CPU_JOBS` or `DEUCALION_MAX_ACTIVE_GPU_JOBS`.
 
@@ -58,7 +59,7 @@ A queued job waits until a suitable worker has a free slot. `GET /queue` and `GE
 
 Read the job log with `GET /logs/{job_id}` and the status with `GET /status/{job_id}`. The status often carries an `error` field.
 
-- **The image cannot be pulled.** Docker workers pull before each run by default. For images that exist only on the worker computer, set `WORKER_DOCKER_PULL_POLICY=if-not-present` or `never`.
+- **The image does not exist.** Docker workers try to pull the image and fall back to a local copy. If neither exists, the job fails. Check the tag, remembering that a submission without `image_tag` uses `latest`.
 - **The job cannot find its configuration or inputs.** The shared folder is not mounted, or its path differs between machines. Check `findmnt` on the worker, `WORKER_SHARED_DATA_HOST` on the Job Orchestrator and `WORKER_REMAP_DATA_VOLUME` on the worker.
 - **The image does not accept the arguments.** The entry point must accept `--config`, `--job_id` and `--base-dir`, as described in [Run your own jobs](jobs.md).
 - **`stale_status`.** The worker stopped reporting and its heartbeat expired. If the worker was only briefly offline, as a laptop on a VPN often is, add it to `REMOTE_WORKER_HOSTS`.

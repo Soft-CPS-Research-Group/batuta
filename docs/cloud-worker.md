@@ -61,7 +61,7 @@ Add the worker ID to these lists on the Job Orchestrator and restart it.
 | Setting | Why |
 | --- | --- |
 | `AVAILABLE_HOSTS` | Makes the worker eligible for jobs. |
-| `UNION_WORKER_HOSTS` | Marks the worker as a GPU-only cloud worker and applies the cloud image suffix. |
+| `UNION_WORKER_HOSTS` | Marks the worker as a GPU worker, so it takes GPU and automatic jobs but not CPU-profile jobs, and applies the cloud image suffix. |
 | `PERSISTENT_RECOVERY_WORKER_HOSTS` | Keeps a job whose remote compute has finished waiting for its results, instead of returning it to the queue. |
 | `REMOTE_WORKER_HOSTS` | Gives the worker the longer stale grace period of remote workers. |
 
