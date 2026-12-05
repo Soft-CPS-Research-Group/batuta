@@ -23,18 +23,19 @@ Batuta releases are published on the [releases page](https://github.com/Soft-CPS
 
 | Release | Status | Contents |
 | --- | --- | --- |
-| v0.1.1 | Latest | Quickstart, deployment guide and versions manifest. The Job Orchestrator test fixtures use neutral account and worker names. |
+| v0.1.2 | Latest | Web console, MCP server and this documentation site. The manifest pins component revisions without a laboratory VPN default and with a 16 GB default memory for Slurm jobs. |
+| v0.1.1 | Superseded | Quickstart, deployment guide and versions manifest. The Job Orchestrator test fixtures use neutral account and worker names. |
 | v0.1.0 | Superseded pre-release | First packaging of the quickstart and the deployment guide. |
 
 Each release tag `vX.Y.Z` in this repository has a matching tag `batuta-vX.Y.Z` in both component repositories, on the revisions pinned by that release's manifest. A clean GitHub Actions runner built each release, ran the quickstart and downloaded the result of the Hello Batuta job.
 
-The web console, the MCP server and the documentation site were added to the main branch after v0.1.1 and are not yet part of a release. The main branch also pins newer component revisions than v0.1.1. They add two small fixes: the laptop helper has no laboratory VPN default, and the Slurm executor's default memory is 16 GB in the code as in its Compose file.
+v0.1.2 pins Job Orchestrator 1.6.1 and Worker Agent 0.8.4, the same versions as v0.1.1, at newer revisions with two small fixes. The laptop helper has no laboratory VPN default, and the Slurm executor's default memory is 16 GB in the code, as in its Compose file.
 
 ## Reproduce an installation
 
-1. Check out the release tag, for example `git checkout v0.1.1`.
+1. Check out the release tag, for example `git checkout v0.1.2`.
 2. Follow the [quickstart](quickstart.md) from that checkout.
-3. For workers on other computers, check out the Worker Agent at the commit in that release's `versions.env`, or at the tag `batuta-v0.1.1`.
+3. For workers on other computers, check out the Worker Agent at the commit in that release's `versions.env`, or at the tag `batuta-v0.1.2`.
 
 The continuous integration workflow `.github/workflows/quickstart.yml` runs the same quickstart, the MCP smoke test and a browser check of the web console on every push and pull request.
 
@@ -43,8 +44,8 @@ The continuous integration workflow `.github/workflows/quickstart.yml` runs the 
 Cite the release you used, with its version and the repository address, for example:
 
 ```text
-Tiago Fonseca. Batuta, version 0.1.1. SoftCPS research group, ISEP and INESC TEC.
-https://github.com/Soft-CPS-Research-Group/batuta/releases/tag/v0.1.1
+Tiago Fonseca. Batuta, version 0.1.2. SoftCPS research group, ISEP and INESC TEC.
+https://github.com/Soft-CPS-Research-Group/batuta/releases/tag/v0.1.2
 ```
 
 Citing the release tag, rather than the main branch, lets readers rebuild exactly the components you used.
