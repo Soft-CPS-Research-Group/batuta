@@ -48,7 +48,7 @@ The Compose file mounts the key and the `known_hosts` file read-only into the ag
 
 Set the partitions explicitly. The built-in partition names apply only when the worker ID is `deucalion`.
 
-The worker runs up to three Slurm jobs at once by default (`DEUCALION_MAX_ACTIVE_JOBS`). The [Slurm settings](configuration.md#slurm-executor) list every variable with its default.
+The worker has three job slots by default (`DEUCALION_MAX_ACTIVE_JOBS`). The Job Orchestrator applies its own limits, described below, which allow one CPU job and one GPU job at a time by default. The [Slurm settings](configuration.md#slurm-executor) list every variable with its default.
 
 ## Configure the Job Orchestrator
 
@@ -62,7 +62,7 @@ Make these changes on the Job Orchestrator and restart it.
   SLURM_PARTITION_LIMITS=[{"partition":"batch","architecture":"x86_64","max_nodes":4,"time_limit_seconds":14400}]
   ```
 
-- Optionally limit how many Slurm jobs may be active at once with `DEUCALION_MAX_ACTIVE_CPU_JOBS` and `DEUCALION_MAX_ACTIVE_GPU_JOBS`. Both default to 1.
+- Raise `DEUCALION_MAX_ACTIVE_CPU_JOBS` and `DEUCALION_MAX_ACTIVE_GPU_JOBS` to run more Slurm jobs at once. Both default to 1.
 
 A Slurm job may wait in the cluster queue for a long time. The Job Orchestrator allows a dispatched Slurm job to keep the same status for up to `DEUCALION_DISPATCH_STATUS_TTL` seconds, six hours by default, before it treats the status as stale.
 
@@ -70,7 +70,7 @@ A Slurm job may wait in the cluster queue for a long time. The Job Orchestrator 
 
 The Slurm worker only takes jobs addressed to it. Submit them with `"target_host": "hpc-01"`. Automatic jobs and worker profiles never reach it.
 
-Each job uses the worker's default account, partition, time limit, CPUs, memory and GPUs. A job can override them in the submission field `deucalion_options`, which is accepted only together with the Slurm worker as `target_host`, or in its configuration under `execution.deucalion`. The supported keys are `account`, `partition`, `time`, `cpus_per_task`, `mem_gb`, `gpus`, `modules`, `sif_path`, `required_paths`, `command_mode`, `datasets`, `sif_image` and `sif_version`.
+Each job uses the worker's default account, partition, time limit, CPUs, memory and GPUs. A job can override them in the submission field `deucalion_options`, which is accepted only together with the Slurm worker as `target_host`, or in its configuration under `execution.deucalion`. Both accept `account`, `partition`, `time`, `cpus_per_task`, `mem_gb`, `gpus`, `modules`, `required_paths`, `command_mode` and `datasets`. The keys `sif_path`, `sif_image` and `sif_version` are accepted only in the configuration, and the Job Orchestrator rejects them in `deucalion_options`.
 
 A GPU partition needs `gpus` greater than zero, and a job with GPUs needs a GPU partition. The worker rejects other combinations.
 

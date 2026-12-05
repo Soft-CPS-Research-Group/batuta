@@ -2,7 +2,7 @@
 
 <img src="docs/images/batuta-logo-maestro.png" alt="Batuta logo" width="420">
 
-Batuta dispatches research experiments to the computers a group already has. The Job Orchestrator records submissions, manages the queue and serves artifacts. Worker Agents run jobs through Docker, Union or Slurm and report their progress back to the Orchestrator.
+Batuta dispatches research experiments to the computers a group already has. Like a conductor's baton (*batuta* in Portuguese), it tells each computer which job to run and when. The Job Orchestrator records submissions, manages the queue and serves artifacts. Worker Agents run jobs through Docker, Union or Slurm and report their progress back to the Orchestrator.
 
 **Documentation:** [soft-cps-research-group.github.io/batuta](https://soft-cps-research-group.github.io/batuta/) covers the quickstart, concepts, worker deployment, configuration and troubleshooting. Its sources are in [docs/](docs/).
 
@@ -50,3 +50,5 @@ The local MCP server lets an MCP client submit jobs, inspect status and logs, an
 ## Source and reproducibility
 
 This repository contains the example environment and documentation. The [Job Orchestrator](https://github.com/Soft-CPS-Research-Group/job_orchestrator_agent) and [Worker Agent](https://github.com/Soft-CPS-Research-Group/job_worker_agent) contain the implementation. [versions.env](versions.env) records the source revisions used by the quickstart. Cite the corresponding [Batuta release](https://github.com/Soft-CPS-Research-Group/batuta/releases) for a reproducible installation.
+
+Batuta was created by [Tiago Fonseca](https://github.com/calofonseca) at the [SoftCPS research group](https://www2.isep.ipp.pt/softcps/), ISEP and INESC TEC.

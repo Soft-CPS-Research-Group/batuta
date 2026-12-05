@@ -16,7 +16,7 @@ A Docker worker starts the job image with the shared data folder mounted at `/da
 - `--job_id` is the job ID that the Execution API returned.
 - `--base-dir` is added when the worker keeps each attempt in its own folder, which current Docker workers do. Write all outputs under it. When it is missing, use `/data`.
 
-The container also receives the environment variable `OPEVA_JOB_NAME`, and `MLFLOW_TRACKING_URI` when the Job Orchestrator sets one.
+The container also receives the environment variable `OPEVA_JOB_NAME`, and `MLFLOW_TRACKING_URI` and `MLFLOW_UI_BASE_URL` when the Job Orchestrator sets them.
 
 ## What a job image writes
 
@@ -33,20 +33,20 @@ Write outputs under `<base-dir>/jobs/<job_id>/`. The Hello Batuta example uses t
 - **Logs.** Print to standard output and standard error. The worker stores the container output in the job's log file.
 - **Exit code.** Exit with status 0 on success. A non-zero exit code marks the job as `failed`.
 
-Build the image and make it available to the worker. Docker workers pull the image before each run unless `WORKER_DOCKER_PULL_POLICY` says otherwise. Cloud and Slurm jobs need images published in the repositories described on the [cloud worker](cloud-worker.md) and [Slurm worker](slurm-worker.md) pages.
+Build the image and make it available to the worker. Docker workers try to pull the image before each run. If the pull fails, they log a warning and run the local copy when one exists. Cloud and Slurm jobs need images published in the repositories described on the [cloud worker](cloud-worker.md) and [Slurm worker](slurm-worker.md) pages.
 
 ## How the image is chosen
 
-The Job Orchestrator combines `JOB_IMAGE_REPOSITORY` with the `image_tag` of the submission. A submission without `image_tag` uses `DEFAULT_JOB_IMAGE`. In the quickstart, the repository is `<project>/hello` and the tag is `1`.
+The Job Orchestrator combines `JOB_IMAGE_REPOSITORY` with the `image_tag` of the submission. A submission without `image_tag` uses the tag `latest`. In the quickstart, the repository is `<project>/hello` and only the tag `1` exists, so always send `"image_tag": "1"` there.
 
-`GET /job-images/versions` lists the tags of `JOB_IMAGE_REPOSITORY`. It reads them from Docker Hub, so it lists nothing for a repository that exists only locally, as in the quickstart.
+`GET /job-images/versions` lists the tags of `JOB_IMAGE_REPOSITORY`. It reads them from Docker Hub, so it returns HTTP 404 for a repository that exists only locally, as in the quickstart.
 
 ## Submit, follow and collect
 
 All paths are relative to `/api/execution/v1`. Send the execution token in the header `Authorization: Bearer <token>`.
 
 1. **Check workers.** `GET /hosts` lists the workers, whether each is online and its capacity.
-2. **Register inputs (optional).** For a dataset folder under the client's input root, send `POST /inputs` with `relative_path` and `sha256`. Use the returned name and hash in the submission. The input root is the `input_root` entry of the client in the clients file. In the quickstart it is `.local/data/inputs`, and the [web console](console.md#datasets) registers folders there for you.
+2. **Register inputs (optional).** For a dataset folder under the client's input root, send `POST /inputs` with `relative_path` and `sha256`. Use the returned name and hash in the submission. If the configuration has `dataset_name` or `dataset_path` fields, they must point to a registered input, `dataset_path` as `/data/datasets/<name>/schema.json`. The input root is the `input_root` entry of the client in the clients file. In the quickstart it is `.local/data/inputs`, and the [web console](console.md#datasets) registers folders there for you.
 3. **Submit.** Send `POST /jobs` with these fields.
 
    | Field | Required | Meaning |
@@ -75,6 +75,6 @@ curl -s -H "Authorization: Bearer $BATUTA_TOKEN" -H "Content-Type: application/j
   "http://127.0.0.1:$BATUTA_PORT/api/execution/v1/jobs"
 ```
 
-The Job Orchestrator also ships a small command-line client, `python -m app.execution_cli`, with the commands `inputs`, `submit`, `status` and `artifacts`. It reads `EXECUTION_URL` and `EXECUTION_TOKEN` from the environment. The [client contract](https://github.com/Soft-CPS-Research-Group/job_orchestrator_agent/blob/15815563ea60767d0f87ebe3707579266389a201/docs/execution-boundary.md) in the Job Orchestrator repository gives the exact request formats, including the digest of an input folder.
+The Job Orchestrator also ships a small command-line client, `python -m app.execution_cli`, with the commands `submit`, `inputs`, `status`, `result`, `artifacts` and `cancel`. `submit` and `inputs` read the request from a JSON file. It reads `EXECUTION_URL` and `EXECUTION_TOKEN` from the environment. The [client contract](https://github.com/Soft-CPS-Research-Group/job_orchestrator_agent/blob/15815563ea60767d0f87ebe3707579266389a201/docs/execution-boundary.md) in the Job Orchestrator repository gives the exact request formats, including the digest of an input folder.
 
 The running Job Orchestrator also serves interactive API documentation at `/docs`.

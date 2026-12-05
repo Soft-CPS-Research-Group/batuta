@@ -57,4 +57,4 @@ To run the same steps programmatically against the running quickstart, use the s
 .local/mcp-venv/bin/python -m batuta_mcp.smoke
 ```
 
-It uses a real stdio client and verifies the submission, an idempotent retry, completion, the logs and the downloaded artifact's checksum and contents.
+It uses a real stdio client and verifies the submission, an idempotent retry and completion, calls the log and result tools, and checks the downloaded artifact's checksum and contents.

@@ -50,13 +50,21 @@ The clients file maps each client ID to its record.
 
 `namespaces` may contain `"*"` to grant every namespace. `input_root` is optional. `POST /inputs` requires it and accepts only folders below it. `operator` is optional and allows worker administration routes. The quickstart writes a file with the first three fields.
 
+To add a client, generate a token, give the token to the person or program that will use it, and store only its hash in the clients file. This command prints both.
+
+```sh
+python3 -c "import hashlib, secrets; t = secrets.token_urlsafe(32); print('token:', t); print('token_sha256:', hashlib.sha256(t.encode()).hexdigest())"
+```
+
+The Job Orchestrator reads the clients file on every request, so a new client works without a restart.
+
 ### Workers and dispatch
 
 | Setting | Default | Description |
 | --- | --- | --- |
 | `AVAILABLE_HOSTS` | `["local","server"]` | Worker IDs that may receive jobs. |
 | `REMOTE_WORKER_HOSTS` | `[]` | Workers that get the longer stale grace period, such as laptops and remote-submission workers. |
-| `UNION_WORKER_HOSTS` | `[]` | Cloud workers. They are treated as GPU workers and their image tags get `UNION_IMAGE_TAG_SUFFIX`. |
+| `UNION_WORKER_HOSTS` | `[]` | Cloud workers. They are treated as GPU workers, skip CPU-profile jobs and their image tags get `UNION_IMAGE_TAG_SUFFIX`. |
 | `PERSISTENT_RECOVERY_WORKER_HOSTS` | `[]` | Workers whose jobs stay with them while a saved remote run is unfinished or unacknowledged. |
 | `JETSON_WORKER_HOSTS` | `["jetson-xavier"]` | Workers on NVIDIA Jetson devices. They are treated as GPU workers and their image tags get `JETSON_IMAGE_TAG_SUFFIX`. |
 | `HOST_HEARTBEAT_TTL` | `60` | Seconds after the last heartbeat during which a worker counts as online. |
@@ -82,7 +90,7 @@ The clients file maps each client ID to its record.
 | Setting | Default | Description |
 | --- | --- | --- |
 | `JOB_IMAGE_REPOSITORY` | project default | Docker Hub repository of job images. A submission's `image_tag` is a tag in this repository. |
-| `DEFAULT_JOB_IMAGE` | project default | Image used when a submission has no `image_tag`. |
+| `DEFAULT_JOB_IMAGE` | project default | Image name recorded for jobs that store no image. Execution API jobs use `JOB_IMAGE_REPOSITORY` and their tag, `latest` when the submission has none. |
 | `JOB_SIF_REPOSITORY` | project default | Docker Hub repository of Singularity images for the Slurm worker. |
 | `UNION_IMAGE_TAG_SUFFIX` | `-union-blackwell` | Suffix added to the image tag of cloud jobs. |
 | `JETSON_IMAGE_TAG_SUFFIX` | `-jetson-r35.3.1` | Suffix added to the image tag of Jetson jobs. |
@@ -129,9 +137,9 @@ The Job Orchestrator repository contains an `.env.example` file with neutral val
 | Setting | Default | Description |
 | --- | --- | --- |
 | `OPEVA_SERVER` | `http://localhost:8011` | Job Orchestrator address as seen from inside the agent container. |
-| `WORKER_ID` | the host name | Unique worker ID. It must be in `AVAILABLE_HOSTS`. |
+| `WORKER_ID` | the host name, `local` in `docker-compose.local.yml`, `deucalion` in `docker-compose.deucalion.yml` | Unique worker ID. It must be in `AVAILABLE_HOSTS`. |
 | `WORKER_EXECUTOR` | `docker` | `docker`, `union` or `deucalion`. |
-| `OPEVA_SHARED_DIR` | `/opt/opeva_shared_data` | Shared data folder inside the agent container. |
+| `OPEVA_SHARED_DIR` | `/opt/opeva_shared_data`, `/mnt/opeva_shared` in both Compose files | Shared data folder inside the agent container. |
 | `WORKER_IMAGE` | project default | Fallback job image for Docker jobs when a dispatch names none. In `docker-compose.deucalion.yml` the same name sets the agent image instead. |
 | `WORKER_MAX_ACTIVE_JOBS` | `1`, or `3` for the Slurm executor | Jobs the worker runs at once. The Slurm executor also reads `DEUCALION_MAX_ACTIVE_JOBS`. |
 | `POLL_INTERVAL` | `5` | Seconds between requests for new work. |
@@ -151,6 +159,8 @@ The Job Orchestrator repository contains an `.env.example` file with neutral val
 | `WORKER_DOCKER_ORPHAN_CLEANUP` | `1` | Remove stopped job containers left behind by this worker. |
 | `WORKER_DOCKER_ORPHAN_CLEANUP_INTERVAL_SECONDS` | `30` | Seconds between those clean-ups. |
 | `WORKER_DOCKER_PRUNE_OLD_JOB_IMAGES` | `0` | Remove older tags of the same job image repository before pulling a new one. |
+
+`docker-compose.local.yml` passes only these agent settings: `OPEVA_SERVER`, `WORKER_ID`, `WORKER_EXECUTOR`, `WORKER_ENABLE_GPU`, `WORKER_REQUIRE_GPU`, `WORKER_REMAP_DATA_VOLUME`, `OPEVA_SHARED_DIR`, `POLL_INTERVAL`, `WORKER_HEARTBEAT_INTERVAL`, `STATUS_POLL_INTERVAL`, `LOG_LEVEL` and `WORKER_IMAGE` (from `WORKER_JOB_IMAGE`). Set any other agent setting through a Compose override file. `docker-compose.deucalion.yml` passes `OPEVA_SERVER`, `WORKER_ID`, `OPEVA_SHARED_DIR`, the polling and heartbeat intervals, `LOG_LEVEL`, `DEUCALION_MAX_ACTIVE_JOBS` and the SSH, image, polling, timeout and Slurm default settings of the Slurm executor. The others, such as `DEUCALION_MODULES` or the dataset copy settings, also need a Compose override file.
 
 `docker-compose.local.yml` also reads these variables, which are not agent settings.
 
@@ -248,7 +258,7 @@ The Job Orchestrator repository contains an `.env.example` file with neutral val
 
 ### Laptop helper script
 
-`scripts/local_worker.sh` reads these variables from `.local-worker.env` or the environment. It also passes the common and Docker settings above to the worker.
+`scripts/local_worker.sh` reads these variables from `.local-worker.env` or the environment. It passes `WORKER_ID`, `OPEVA_SERVER`, the image, GPU and polling settings, `LOG_LEVEL` and the mount point to `docker-compose.local.yml`, which forwards them to the agent as described under [Docker executor](#docker-executor).
 
 | Variable | Default | Description |
 | --- | --- | --- |
