@@ -5,6 +5,8 @@ import hashlib
 import json
 import os
 import secrets
+import shlex
+import tempfile
 import time
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -12,6 +14,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent
 ENV = ROOT / ".env"
 LOCAL = ROOT / ".local"
+EXECUTION_INPUT_ROOT = "/opt/opeva_shared_data/inputs"
 
 
 def init(port):
@@ -21,11 +24,13 @@ def init(port):
         "demo": {
             "token_sha256": hashlib.sha256(token.encode()).hexdigest(),
             "namespaces": ["demo"],
+            "input_root": EXECUTION_INPUT_ROOT,
         }
     }
     os.umask(0o077)
     LOCAL.mkdir(exist_ok=True)
     (LOCAL / "data").mkdir(exist_ok=True)
+    (LOCAL / "data" / "inputs").mkdir(exist_ok=True)
     with ENV.open("x") as env:
         env.write(
             f"COMPOSE_PROJECT_NAME={installations}\n"
@@ -34,10 +39,37 @@ def init(port):
             f"BATUTA_PORT={port}\n"
             f"BATUTA_DB_PASSWORD={secrets.token_urlsafe(24)}\n"
             f"BATUTA_TOKEN={token}\n"
+            f"BATUTA_CONSOLE_USER={os.getuid()}:{os.getgid()}\n"
             + (ROOT / "versions.env").read_text()
         )
     (LOCAL / "clients.json").write_text(json.dumps(private))
     print("Created private settings in .env and .local/.")
+
+
+def save_private(path, contents):
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as pending:
+        pending.write(contents)
+    os.replace(pending.name, path)
+
+
+def enable_inputs():
+    env = ENV.read_text()
+    settings = dict(line.split("=", 1) for line in env.splitlines() if "=" in line)
+    token = settings["BATUTA_TOKEN"]
+    registry = LOCAL / "clients.json"
+    records = json.loads(registry.read_text())
+    matching = [client for client in records.values()
+                if client["token_sha256"] == hashlib.sha256(token.encode()).hexdigest()]
+    if len(matching) != 1 or matching[0].get("input_root") not in {None, EXECUTION_INPUT_ROOT}:
+        raise SystemExit("The quickstart token must have one client entry and a compatible input root.")
+    shared = Path(shlex.split(settings["BATUTA_DATA_DIR"])[0])
+    (shared / "inputs").mkdir(mode=0o700, exist_ok=True)
+    if not matching[0].get("input_root"):
+        matching[0]["input_root"] = EXECUTION_INPUT_ROOT
+        save_private(registry, json.dumps(records))
+    if "BATUTA_CONSOLE_USER" not in settings:
+        save_private(ENV, env.rstrip() + f"\nBATUTA_CONSOLE_USER={os.getuid()}:{os.getgid()}\n")
+    print("Dataset input folder ready. Recreate the local Orchestrator and console to reload their settings.")
 
 
 def exercise():
@@ -84,10 +116,12 @@ def exercise():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["init", "verify"])
+    parser.add_argument("command", choices=["init", "verify", "enable-inputs"])
     parser.add_argument("--port", type=int, default=18011)
     args = parser.parse_args()
     if args.command == "init":
         init(args.port)
+    elif args.command == "enable-inputs":
+        enable_inputs()
     else:
         exercise()

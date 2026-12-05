@@ -141,6 +141,11 @@ input, select, textarea { display: block; width: 100%; padding: .55rem .65rem; }
 textarea { min-height: 5rem; resize: vertical; font-size: .84rem; }
 .field-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .8rem; margin-block: .85rem; }
 .config-label { gap: .15rem .8rem; }
+.config-actions { display: flex; flex-wrap: wrap; gap: .35rem .85rem; }
+.config-actions label { margin: 0; font-size: .81rem; }
+.catalog-note { margin: .45rem 0; font-size: .85rem; }
+.dataset-field { margin-top: .85rem; }
+.dataset-field .input-help { margin-top: .4rem; }
 #job-inputs { margin-top: .9rem; }
 .input-help { margin-bottom: .45rem; font-size: .8rem; }
 .form-actions { margin-top: .85rem; }

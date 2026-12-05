@@ -1,11 +1,13 @@
 /* Run against a clean quickstart started with the console profile. */
 const assert = require("node:assert/strict");
-const { readFile } = require("node:fs/promises");
+const { mkdtemp, readFile, rm, writeFile } = require("node:fs/promises");
+const { basename, join } = require("node:path");
 const { chromium } = require("playwright");
 
 async function check() {
   const consoleUrl = process.env.BATUTA_CONSOLE_URL || "http://127.0.0.1:18080";
   const browser = await chromium.launch();
+  let fixture;
   try {
     const page = await browser.newPage({ acceptDownloads: true });
     const pageErrors = [];
@@ -66,13 +68,19 @@ async function check() {
     assert.equal(await page.getByRole("link", { name: "Download YAML", exact: true }).getAttribute("href"),
       `/api/artifacts/${id}/config.resolved.yaml`);
 
-    await page.getByLabel("Import JSON", { exact: true }).setInputFiles({
-      name: "Custom Batuta job.json",
-      mimeType: "application/json",
-      buffer: Buffer.from('{"message":"custom"}'),
-    });
+    fixture = await mkdtemp(".local/data/inputs/browser-check-");
+    const datasetName = basename(fixture);
+    await writeFile(join(fixture, "schema.json"), '{}\n');
+    const configFile = {
+      name: "Custom Batuta job.yaml",
+      mimeType: "application/yaml",
+      buffer: Buffer.from(`message: custom\nsimulator:\n  dataset_name: ${datasetName}\n  dataset_path: ./datasets/${datasetName}/schema.json\n`),
+    };
+    await page.getByLabel("Import configuration", { exact: true }).setInputFiles(configFile);
     await page.getByRole("dialog", { name: "New job", exact: true }).waitFor();
     assert.equal(await page.getByLabel("Job name", { exact: true }).inputValue(), "Custom Batuta job");
+    await page.getByText("Batuta will register the folder", { exact: false }).waitFor();
+    assert.equal(await page.getByLabel("Dataset", { exact: true }).inputValue(), `folder:${datasetName}`);
     await page.getByLabel("Image tag", { exact: true }).fill("1");
     await page.getByLabel("Destination", { exact: true }).selectOption({ label: "CPU profile" });
     const [submission] = await Promise.all([
@@ -81,7 +89,12 @@ async function check() {
       page.getByRole("button", { name: "Submit job", exact: true }).click(),
     ]);
     assert.ok(submission.ok());
-    assert.deepEqual(submission.request().postDataJSON().config, { message: "custom" });
+    const payload = submission.request().postDataJSON();
+    assert.equal(payload.config.message, "custom");
+    const [snapshot] = payload.inputs;
+    assert.match(snapshot.sha256, /^[a-f0-9]{64}$/);
+    assert.equal(payload.config.simulator.dataset_name, snapshot.name);
+    assert.equal(payload.config.simulator.dataset_path, `/data/datasets/${snapshot.name}/schema.json`);
     const custom = await submission.json();
     assert.equal(custom.job_name, "Custom Batuta job");
     assert.equal(custom.image_tag, "1");
@@ -89,6 +102,15 @@ async function check() {
     assert.notEqual(custom.job_id, id);
     const customRow = page.getByRole("row").filter({ hasText: custom.job_id });
     await customRow.getByText("Finished", { exact: true }).waitFor({ timeout: 90000 });
+    await page.getByRole("link", { name: "Datasets", exact: true }).click();
+    await page.getByRole("region", { name: "Registered snapshots" }).getByText(datasetName, { exact: true }).waitFor();
+    await rm(fixture, { recursive: true, force: true });
+    fixture = undefined;
+    await page.getByRole("link", { name: "Configs", exact: true }).click();
+    await page.getByLabel("Import configuration", { exact: true }).setInputFiles(configFile);
+    await page.getByText("Batuta will attach this snapshot", { exact: false }).waitFor();
+    assert.equal(await page.getByLabel("Dataset", { exact: true }).inputValue(), `snapshot:${snapshot.name}`);
+    await page.getByRole("button", { name: "Close", exact: true }).click();
 
     assert.deepEqual(pageErrors, []);
     assert.ok(executionRequests.some((request) => request.method() === "POST"));
@@ -96,9 +118,10 @@ async function check() {
       assert.equal(new URL(request.url()).origin, new URL(consoleUrl).origin);
       assert.equal(await request.headerValue("authorization"), null);
     }
-    console.log(`Verified custom JSON, image tag and CPU profile for ${custom.job_id}.`);
+    console.log(`Verified YAML import, dataset registration, image tag and CPU profile for ${custom.job_id}.`);
   } finally {
     await browser.close();
+    if (fixture) await rm(fixture, { recursive: true, force: true });
   }
 }
 

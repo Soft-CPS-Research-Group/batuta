@@ -1,5 +1,6 @@
 """Loopback console gateway for the Batuta Execution API."""
 
+import hashlib
 import json
 import os
 import re
@@ -12,7 +13,10 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+import yaml
+
 STATIC = Path(__file__).with_name("static")
+INPUTS = Path("/inputs")
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
@@ -26,7 +30,7 @@ JOB_ROUTE = re.compile(
 HOST = re.compile(r"(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?", re.IGNORECASE)
 MAX_SUBMISSION = 1024 * 1024
 SUBMISSION_FIELDS = {"job_name", "config", "image_tag", "target_host", "target_worker_profile",
-                     "idempotency_key", "inputs"}
+                     "idempotency_key", "inputs", "source"}
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -51,6 +55,44 @@ def artifact_segments(suffix):
     if any(part in {"", ".", ".."} or any(char in part for char in "/\\\0") for part in parts):
         raise ClientError(400, "Invalid artifact path.")
     return parts
+
+
+def input_checksum(folder):
+    files = {}
+    for path in folder.rglob("*"):
+        if path.is_symlink() or not (path.is_dir() or path.is_file()):
+            raise ClientError(400, "Dataset folders must contain regular files and directories.")
+        if path.is_file():
+            with path.open("rb") as stream:
+                files[path.relative_to(folder).as_posix()] = hashlib.file_digest(stream, "sha256").hexdigest()
+    if not files:
+        raise ClientError(400, "The dataset folder is empty.")
+    canonical = json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def parse_config(text):
+    if not isinstance(text, str):
+        raise ClientError(400, "Upload a YAML or JSON file.")
+    try:
+        config = yaml.safe_load(text)
+    except (yaml.YAMLError, RecursionError) as error:
+        mark = getattr(error, "problem_mark", None)
+        line = f" at line {mark.line + 1}" if mark else ""
+        raise ClientError(400, f"Invalid configuration syntax{line}.") from error
+    if not isinstance(config, dict):
+        raise ClientError(400, "The configuration must be a mapping.")
+
+    content = bytearray()
+    encoder = json.JSONEncoder(allow_nan=False)
+    try:
+        for part in encoder.iterencode(config):
+            content.extend(part.encode())
+            if len(content) > MAX_SUBMISSION:
+                raise ClientError(413, "Expanded configuration exceeds 1 MiB.")
+    except (ValueError, TypeError, RecursionError) as error:
+        raise ClientError(400, "Use JSON-compatible values in the configuration.") from error
+    return content
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -115,6 +157,15 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/settings":
             self.json_reply({"namespace": self.namespace, "hello_worker": self.worker})
             return
+        if path == "/api/input-folders":
+            try:
+                folders = sorted(path.name for path in INPUTS.iterdir() if not path.is_symlink() and path.is_dir())
+            except FileNotFoundError:
+                folders = []
+            except PermissionError as error:
+                raise ClientError(403, "Run quickstart.py enable-inputs to open the local dataset folder.") from error
+            self.json_reply({"folders": folders})
+            return
         if path == "/api/jobs":
             query = urlencode({"workspace_id": self.namespace})
             self.execution(f"/jobs?{query}")
@@ -139,22 +190,19 @@ class Handler(BaseHTTPRequestHandler):
         raise ClientError(404, "Console route not found.")
 
     def submit(self):
-        if self.route.path != "/api/jobs":
+        path = self.route.path
+        if path not in {"/api/jobs", "/api/input-folders", "/api/config/parse"}:
             raise ClientError(404, "Console route not found.")
         if self.headers.get("Origin") != f"http://{self.host}":
-            raise ClientError(403, "Submit jobs from the console page.")
-        if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
-            raise ClientError(415, "Send a JSON request with a content length.")
-        length = self.headers.get("Content-Length", "")
-        if not re.fullmatch(r"[0-9]{1,10}", length):
-            raise ClientError(400, "Invalid content length.")
-        if int(length) > MAX_SUBMISSION:
-            raise ClientError(413, "Job configuration exceeds the 1 MiB request limit.")
-        try:
-            payload = json.loads(self.rfile.read(int(length)))
-        except (ValueError, RecursionError, TimeoutError) as error:
-            raise ClientError(400, "Invalid job submission JSON.") from error
-        if not isinstance(payload, dict) or payload.keys() - SUBMISSION_FIELDS:
+            raise ClientError(403, "Send changes from the console page.")
+        payload = self.read_json()
+        if path == "/api/config/parse":
+            self.reply(parse_config(payload.get("text")), "application/json")
+            return
+        if path == "/api/input-folders":
+            self.register_input(payload.get("folder"))
+            return
+        if payload.keys() - SUBMISSION_FIELDS:
             raise ClientError(400, "Invalid job submission fields.")
         if not isinstance(payload.get("config"), dict):
             raise ClientError(400, "The configuration must be a JSON object.")
@@ -163,13 +211,42 @@ class Handler(BaseHTTPRequestHandler):
         payload["namespace"] = self.namespace
         self.execution("/jobs", json.dumps(payload).encode())
 
-    def execution(self, path, body=None, *, filename=None):
+    def read_json(self):
+        if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
+            raise ClientError(415, "Send a JSON request with a content length.")
+        length = self.headers.get("Content-Length", "")
+        if not re.fullmatch(r"[0-9]{1,10}", length):
+            raise ClientError(400, "Invalid content length.")
+        if int(length) > MAX_SUBMISSION:
+            raise ClientError(413, "The request exceeds the 1 MiB limit.")
+        try:
+            payload = json.loads(self.rfile.read(int(length)))
+        except (ValueError, RecursionError, TimeoutError) as error:
+            raise ClientError(400, "Invalid request JSON.") from error
+        if not isinstance(payload, dict):
+            raise ClientError(400, "Send a JSON object.")
+        return payload
+
+    def register_input(self, name):
+        if (not isinstance(name, str) or name in {"", ".", ".."}
+                or any(char in name for char in "/\\\0")):
+            raise ClientError(400, "Select a dataset folder.")
+        folder = INPUTS / name
+        try:
+            if folder.is_symlink() or not folder.is_dir():
+                raise ClientError(404, "The selected dataset folder is unavailable.")
+            checksum = input_checksum(folder)
+        except OSError as error:
+            raise ClientError(400, "The console could not read the selected dataset folder.") from error
+        self.execution("/inputs", json.dumps({"relative_path": name, "sha256": checksum}).encode(), timeout=60)
+
+    def execution(self, path, body=None, *, filename=None, timeout=15):
         request = Request(self.execution_url + path, data=body, headers={
             "Authorization": f"Bearer {self.token}",
             "Content-Type": "application/json",
         })
         try:
-            response = OPENER.open(request, timeout=15)
+            response = OPENER.open(request, timeout=timeout)
         except HTTPError as error:
             with error:
                 if 400 <= error.code < 500:

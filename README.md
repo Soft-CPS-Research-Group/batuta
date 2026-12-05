@@ -41,11 +41,19 @@ docker compose --profile console up -d --wait --build
 
 Open [http://127.0.0.1:18080](http://127.0.0.1:18080). On **Jobs**, wait for the local Docker worker to show as **Online** on the right, above the **Queue**. Select **New job**, **Load Hello Batuta**, and then **Submit job**. The example runs for about ten seconds. Follow its status and progress in the job row. When the status reads **Finished**, use that row’s **Logs** to see the greeting and **Artifacts** to download `results/hello.json`. Its `job_id` matches the ID in the row.
 
-To run your own job, enter a JSON configuration object, choose an image tag from the Orchestrator’s configured repository, and select a worker or a CPU or GPU profile. Leaving the tag blank uses the Orchestrator’s default image. **Automatic** delegates the destination to the Orchestrator. Use an image that is available to the selected worker and accepts the Batuta job arguments. **Queue** shows pending jobs visible to the execution client, and **Jobs** shows its history in the configured namespace.
+To run your own job, import a YAML or JSON file in **New job**, choose an image tag from the Orchestrator’s configured repository, and select a worker or a CPU or GPU profile. Leaving the tag blank uses the Orchestrator’s default image. **Automatic** delegates the destination to the Orchestrator. Use an image that is available to the selected worker and accepts the Batuta job arguments. In the quickstart, tag a locally installed job image as `<compose-project>/hello:<tag>`. **Queue** shows pending jobs visible to the execution client, and **Jobs** shows its history in the configured namespace.
 
-Batuta ships with the **Hello Batuta** configuration. Open **Configs** or use a job row’s **Config** action to preview or download its resolved YAML. Use **Import JSON** to open a local configuration in the launcher. Its fields and dataset format need to match the job image.
+Batuta ships with the **Hello Batuta** configuration. Open **Configs** or use a job row’s **Config** action to preview or download its resolved YAML. The configuration fields and dataset format need to match the job image.
 
-Open **Datasets** to find immutable input snapshots referenced by jobs in the configured namespace. Select **Use in job** to attach a snapshot to a new submission, or paste the name and SHA-256 of an existing snapshot under **Dataset inputs**. For new snapshots, configure a shared input root for the execution client and register the directory through the [Execution API](https://github.com/Soft-CPS-Research-Group/job_orchestrator_agent/blob/ecdfbfd29aa2ab78570d74c3ed014cd63f802c80/docs/execution-boundary.md).
+Unzip a dataset export into `.local/data/inputs` as one folder. For CityLearn, put `schema.json` at that folder’s root. Select the folder under **Dataset** in the launcher. Importing a configuration preselects a matching local folder or a single registered snapshot when it matches `dataset_name`. On submission, the console registers an immutable snapshot and updates any top-level or `simulator` fields named `dataset_name` and `dataset_path` in the submitted configuration. Open **Datasets** to reuse a snapshot from an earlier job. **Advanced dataset inputs** accepts names and SHA-256 digests for other registered snapshots. [Execution API input contract](https://github.com/Soft-CPS-Research-Group/job_orchestrator_agent/blob/ecdfbfd29aa2ab78570d74c3ed014cd63f802c80/docs/execution-boundary.md)
+
+For an existing quickstart created before local dataset folders were supported, run this once while the local worker is idle.
+
+```sh
+python3 quickstart.py enable-inputs
+docker compose --profile console build console
+docker compose --profile console up -d --wait --no-deps --force-recreate orchestrator console
+```
 
 The console server uses the generated `BATUTA_TOKEN` from `.env` to call Execution API v1. The browser uses the console’s local HTTP origin. Anyone who can reach the console can act with that execution client’s permissions, so use it on a trusted local machine. The published address is loopback. Set `BATUTA_CONSOLE_PORT` in `.env` to change the port, or `BATUTA_CONSOLE_NAMESPACE` to select another namespace granted to the token. The quickstart grants `demo`.
 
