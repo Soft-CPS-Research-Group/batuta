@@ -27,11 +27,13 @@ export OPEVA_SERVER=http://orchestrator.example.org:8011
 export LOCAL_SHARED_DIR=/mnt/opeva_shared OPEVA_SHARED_DIR=/mnt/opeva_shared
 export WORKER_JOB_IMAGE=my-team/hello-job:latest
 export WORKER_ENABLE_GPU=false
+docker build -t batuta-worker:local .
+export WORKER_AGENT_IMAGE=batuta-worker:local
 mountpoint -q "$LOCAL_SHARED_DIR" && docker compose -f docker-compose.local.yml up -d
 docker compose -f docker-compose.local.yml logs --tail=50
 ```
 
-The Compose file mounts the Docker socket so that the agent can start job containers next to itself. Add the NFS mount to `/etc/fstab` so that it returns after a reboot, and set `WORKER_AGENT_IMAGE` to a published revision of the agent when every computer should run the same version.
+The Compose file mounts the Docker socket so that the agent can start job containers next to itself. Add the NFS mount to `/etc/fstab` so it returns after a reboot. For several computers, build from the same recorded revision on each one or use the digest of a shared image.
 
 Checklist:
 
@@ -65,6 +67,8 @@ Checklist:
 A cloud worker sends jobs to a hosted Flyte service from Union, where they run on cloud GPUs. It uploads the configuration and the referenced datasets to the service's object storage, starts a remote run, follows it and installs the results back into the job folder. The cloud worker runs on the Job Orchestrator machine with the shared folder mounted and uses the separate image built from `Dockerfile.union`, with no Docker socket and no NFS on the cloud side. It also needs an account and a project on the Union service, and either a device-flow login kept in a persistent Docker volume or an API key file mounted as a secret.
 
 ```sh
+docker build -f Dockerfile.union -t your-team/batuta-worker:paper .
+docker push your-team/batuta-worker:paper
 cat > cloud-worker.env <<'EOF'
 WORKER_ID=cloud-01
 WORKER_EXECUTOR=union
@@ -75,15 +79,15 @@ UNION_ENDPOINT=dns:///your-org.hosted.unionai.cloud
 UNION_ORG=your-org
 UNION_PROJECT=your-project
 UNION_DOMAIN=development
-UNION_RUNNER_IMAGE=calof/job_worker_agent:union-latest
+UNION_RUNNER_IMAGE=your-team/batuta-worker:paper
 UNION_GPU_COUNT=1
 EOF
 docker run -d --name worker-cloud --restart unless-stopped --env-file cloud-worker.env \
   -v /opt/opeva_shared_data:/opt/opeva_shared_data \
-  calof/job_worker_agent:union-latest
+  your-team/batuta-worker:paper
 ```
 
-Add the credential volume or the API key file, and any private certificate authority, as the [runtime guide](https://github.com/Soft-CPS-Research-Group/job_worker_agent/blob/main/docs/worker_runtime_overview.md#union) describes, since that guide also lists the timeouts, recovery settings and concurrency limits. On the Job Orchestrator, add the worker's ID to `AVAILABLE_HOSTS`, `UNION_WORKER_HOSTS` and `PERSISTENT_RECOVERY_WORKER_HOSTS`, so that a job whose remote compute has finished keeps waiting for its results instead of returning to the queue. The Job Orchestrator appends `UNION_IMAGE_TAG_SUFFIX` to the image tag of cloud jobs, so either publish job images with that suffix or set the suffix to an empty value.
+Add the credential volume or the API key file, and any private certificate authority, as the [runtime guide](https://github.com/Soft-CPS-Research-Group/job_worker_agent/blob/48c3a5b24a9b0188fe467d4fffedd7c97a95b9ea/docs/worker_runtime_overview.md#union-mode) describes, since that guide also lists the timeouts, recovery settings and concurrency limits. On the Job Orchestrator, add the worker's ID to `AVAILABLE_HOSTS`, `UNION_WORKER_HOSTS` and `PERSISTENT_RECOVERY_WORKER_HOSTS`, so that a job whose remote compute has finished keeps waiting for its results instead of returning to the queue. The Job Orchestrator appends `UNION_IMAGE_TAG_SUFFIX` to the image tag of cloud jobs, so either publish job images with that suffix or set the suffix to an empty value.
 
 Checklist:
 
@@ -105,6 +109,9 @@ export DEUCALION_SSH_KNOWN_HOSTS_HOST=/etc/batuta/hpc/known_hosts
 export DEUCALION_REMOTE_ROOT=/projects/your-project/batuta
 export DEUCALION_SLURM_ACCOUNT_CPU=your-cpu-account DEUCALION_SLURM_ACCOUNT_GPU=your-gpu-account
 export DEUCALION_SLURM_PARTITION_CPU=your-cpu-partition DEUCALION_SLURM_PARTITION_GPU=your-gpu-partition
+export DEUCALION_SIF_REPOSITORY=your-team/job-sif
+docker build -t batuta-worker:local .
+export WORKER_AGENT_IMAGE=batuta-worker:local
 docker compose -f docker-compose.deucalion.yml up -d
 ```
 
