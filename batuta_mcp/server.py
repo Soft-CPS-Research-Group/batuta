@@ -70,25 +70,25 @@ def request(method: str, path: str, **kwargs: Any) -> Any:
 
 
 @mcp.tool()
-def list_hosts() -> dict:
+def list_hosts() -> dict[str, Any]:
     """List Worker Agents, their availability and capacity."""
     return request("GET", "hosts")
 
 
 @mcp.tool()
-def list_queue() -> list:
+def list_queue() -> list[dict[str, Any]]:
     """List jobs currently queued for this execution client."""
     return request("GET", "queue")
 
 
 @mcp.tool()
-def list_jobs() -> list:
+def list_jobs() -> list[dict[str, Any]]:
     """List jobs submitted by this execution client."""
     return request("GET", "jobs")
 
 
 @mcp.tool()
-def list_job_images() -> dict:
+def list_job_images() -> dict[str, Any]:
     """Read the job image versions reported by the Orchestrator."""
     return request("GET", "job-images/versions")
 
@@ -104,7 +104,7 @@ def submit_job(
     target_host: str | None = None,
     target_worker_profile: str | None = None,
     inputs: list[dict[str, str]] | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """Submit a job on a published image with a resolved configuration and optional registered inputs."""
     if target_host and target_worker_profile:
         raise ValueError("Choose either a target host or a worker profile.")
@@ -122,37 +122,37 @@ def submit_job(
 
 
 @mcp.tool()
-def job_status(job_id: UUID) -> dict:
+def job_status(job_id: UUID) -> dict[str, Any]:
     """Read job status and its available scheduler information."""
     return request("GET", f"status/{job_id}")
 
 
 @mcp.tool()
-def job_progress(job_id: UUID) -> dict:
+def job_progress(job_id: UUID) -> dict[str, Any]:
     """Read the latest progress published by the job."""
     return request("GET", f"progress/{job_id}")
 
 
 @mcp.tool()
-def job_logs(job_id: UUID, max_bytes: Annotated[int, Field(ge=1024, le=50000)] = 10000) -> dict:
+def job_logs(job_id: UUID, max_bytes: Annotated[int, Field(ge=1024, le=50000)] = 10000) -> dict[str, Any]:
     """Read a bounded chunk of the job logs."""
     return request("GET", f"logs-chunk/{job_id}", params={"max_bytes": max_bytes})
 
 
 @mcp.tool()
-def job_result(job_id: UUID) -> Any:
+def job_result(job_id: UUID) -> dict[str, Any]:
     """Read the job's result document when it is available."""
     return request("GET", f"result/{job_id}")
 
 
 @mcp.tool()
-def list_artifacts(job_id: UUID) -> dict:
+def list_artifacts(job_id: UUID) -> dict[str, Any]:
     """List the relative paths, sizes and checksums of the artifacts available for this job."""
     return request("GET", f"artifacts/{job_id}")
 
 
 @mcp.tool()
-def download_artifact(job_id: UUID, artifact_path: str) -> dict:
+def download_artifact(job_id: UUID, artifact_path: str) -> dict[str, Any]:
     """Download a path from list_artifacts to this machine without overwriting existing files."""
     parts = artifact_path.split("/")
     if any(part in {"", ".", ".."} or "\\" in part or "\x00" in part for part in parts):

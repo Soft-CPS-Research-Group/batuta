@@ -18,6 +18,8 @@ async def call(session, name, arguments=None):
     response = await session.call_tool(name, arguments=arguments or {})
     if response.isError:
         raise RuntimeError(f"{name}: {response.content}")
+    if response.structuredContent is None:
+        raise RuntimeError(f"{name} returned no structured result")
     return response.structuredContent
 
 
@@ -67,7 +69,9 @@ async def exercise():
                         raise AssertionError(f"{job_id} ended in status {status}")
                     await asyncio.sleep(1)
 
+            await call(session, "job_progress", job)
             await call(session, "job_logs", job)
+            await call(session, "job_result", job)
             artifact = next(
                 item for item in (await call(session, "list_artifacts", job))["files"]
                 if item["path"] == "results/hello.json"
