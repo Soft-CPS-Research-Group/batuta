@@ -1,0 +1,8 @@
+**
+!console/
+!console/server.py
+!console/static/
+!console/static/**
+!docs/
+!docs/images/
+!docs/images/batuta-logo-maestro.png

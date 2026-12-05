@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 quickstart.py init
+      - run: test "$(docker compose config --services | sort | tr '\n' ' ')" = "db orchestrator worker "
       - run: docker compose build hello-image orchestrator worker
       - run: docker compose up -d --wait --no-build
       - run: python3 quickstart.py verify
@@ -18,3 +19,20 @@ jobs:
         run: docker compose logs --tail=80
       - if: always()
         run: docker compose down --volumes
+
+  console:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/batuta-browser" --no-save --no-package-lock playwright@1.64.1
+          "$RUNNER_TEMP/batuta-browser/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - run: python3 quickstart.py init
+      - run: docker compose build hello-image orchestrator worker
+      - run: docker compose --profile console up -d --wait --build
+      - run: NODE_PATH="$RUNNER_TEMP/batuta-browser/node_modules" node console/browser-check.cjs
+      - if: failure()
+        run: docker compose --profile console logs --tail=80
+      - if: always()
+        run: docker compose --profile console down --volumes
