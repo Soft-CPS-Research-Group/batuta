@@ -1,0 +1,69 @@
+# Batuta
+
+This page explains what Batuta is, shows how its parts fit together and suggests a reading path through the rest of the documentation.
+
+Batuta dispatches research experiments to the computers a group already has. It is the open-source job orchestrator of the SoftCPS research group at ISEP and INESC TEC. Batuta has two components:
+
+- The **Job Orchestrator** is a FastAPI service backed by PostgreSQL. It records submissions, manages the queue, chooses a destination for each job and serves status, logs and artifacts.
+- A **Worker Agent** runs on or near each computer that executes jobs. It claims work from the Job Orchestrator, runs it with Docker, Union (hosted Flyte on cloud GPUs) or Slurm over SSH, and reports progress back.
+
+Users and programs talk to the Job Orchestrator through the **Execution API**. This repository adds three clients of that API: a quickstart script, an optional web console and an optional MCP server.
+
+![Batuta architecture. Scripts, MCP clients and the web console submit jobs and retrieve results through the Execution API. Worker Agents claim jobs, run them locally with Docker or submit them to a remote scheduler, and report status and outputs.](images/batuta-architecture.png)
+
+## Where to start
+
+Follow the pages in this order if Batuta is new to you.
+
+1. [Quickstart](quickstart.md) runs PostgreSQL, the Job Orchestrator and one CPU Docker worker on a single Linux host and checks them with a small job.
+2. [Concepts](concepts.md) explains jobs, attempts, workers, the Execution API and how Batuta recovers from lost workers.
+3. [Add your first worker](first-worker.md) connects a lab computer and then a laptop to a Job Orchestrator on another machine.
+4. [Cloud worker](cloud-worker.md) and [Slurm worker](slurm-worker.md) add remote destinations for GPU and supercomputer jobs.
+5. [Run your own jobs](jobs.md) describes what a job image receives and how to submit, follow and collect jobs.
+
+The [configuration reference](configuration.md), the [troubleshooting checklists](troubleshooting.md) and the [reproducibility notes](reproducibility.md) are for looking things up when you need them.
+
+## Source code
+
+This repository contains the quickstart, the examples, the documentation, the web console and the MCP server. The implementation lives in two component repositories, pinned by the versions manifest `versions.env`:
+
+- [Job Orchestrator](https://github.com/Soft-CPS-Research-Group/job_orchestrator_agent)
+- [Worker Agent](https://github.com/Soft-CPS-Research-Group/job_worker_agent)
+
+Batuta is released under the Apache License 2.0.
+
+```{toctree}
+:hidden:
+:caption: Start here
+
+quickstart
+concepts
+```
+
+```{toctree}
+:hidden:
+:caption: Deploy workers
+
+workers
+first-worker
+cloud-worker
+slurm-worker
+```
+
+```{toctree}
+:hidden:
+:caption: Use Batuta
+
+jobs
+console
+mcp
+```
+
+```{toctree}
+:hidden:
+:caption: Reference
+
+configuration
+troubleshooting
+reproducibility
+```

@@ -1,0 +1,7 @@
+# Documentation build dependencies. The site is built with:
+#   sphinx-build -W --keep-going -n -b html docs docs/_build/html
+sphinx==8.1.3
+myst-parser==4.0.1
+sphinx-rtd-theme==3.0.2
+sphinx-copybutton==0.5.2
+docutils==0.21.2
