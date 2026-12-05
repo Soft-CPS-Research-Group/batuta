@@ -8,6 +8,8 @@ Batuta dispatches research experiments to the computers a group already has: lab
 
 *Batuta* is the Portuguese word for a conductor's baton. A conductor does not play any instrument. With the baton, the conductor tells each musician when to come in, keeps everyone in time and brings the piece to its end. Batuta does the same for experiments. It does not run them itself. It decides which computer runs each job and when, starts the job's container there, follows its progress and collects the results when the job ends. The logo shows a conductor's hand holding a baton.
 
+![A conductor seen from behind raises a baton in front of an orchestra. The players are a lab computer with a violin, a laptop with a cello, a cloud GPU with a trumpet and a supercomputer with a drum. On each music stand, instead of a score, there is a job with its state and progress: Running at 62%, Dispatched, Recovering and Queued.](images/batuta-conductor.svg)
+
 ## How it works
 
 Batuta has two components:
@@ -32,6 +34,7 @@ Follow the pages in this order if Batuta is new to you.
 3. [Add your first worker](first-worker.md) connects a lab computer and then a laptop to a Job Orchestrator on another machine.
 4. [Cloud worker](cloud-worker.md) and [Slurm worker](slurm-worker.md) add remote destinations for GPU and supercomputer jobs.
 5. [Run your own jobs](jobs.md) describes what a job image receives and how to submit, follow and collect jobs.
+6. [Job states and progress](lifecycle.md) explains the job states, how a job reports progress and how Batuta estimates finish and start times.
 
 The [configuration reference](configuration.md), the [troubleshooting checklists](troubleshooting.md) and the [reproducibility notes](reproducibility.md) are for looking things up when you need them.
 
@@ -71,6 +74,7 @@ slurm-worker
 :caption: Use Batuta
 
 jobs
+lifecycle
 console
 mcp
 ```

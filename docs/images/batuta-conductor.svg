@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="Arial, Helvetica, sans-serif">
+  <title>Batuta as a conductor</title>
+  <desc>A conductor seen from behind raises a baton in front of an orchestra. The players are a lab computer, a laptop, a cloud GPU service and a supercomputer. On each music stand, instead of a score, there is a job with its state and progress.</desc>
+  <defs>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4F1EB"/>
+      <stop offset="1" stop-color="#E9E4D8"/>
+    </linearGradient>
+    <g id="stand">
+      <line x1="0" y1="0" x2="0" y2="70" stroke="#4F6257" stroke-width="4" stroke-linecap="round"/>
+      <line x1="-22" y1="70" x2="22" y2="70" stroke="#4F6257" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- stage -->
+  <rect width="1200" height="720" fill="#FDFBF7"/>
+  <ellipse cx="600" cy="640" rx="660" ry="420" fill="url(#floor)"/>
+  <path d="M -40 520 Q 600 180 1240 520" fill="none" stroke="#DDDFD4" stroke-width="2" stroke-dasharray="6 8"/>
+
+  <!-- ===== player 1: lab computer with a violin ===== -->
+  <g transform="translate(170 200)">
+    <!-- chair -->
+    <rect x="-34" y="96" width="68" height="10" rx="4" fill="#B8C9C3"/>
+    <line x1="-28" y1="106" x2="-28" y2="150" stroke="#B8C9C3" stroke-width="5"/>
+    <line x1="28" y1="106" x2="28" y2="150" stroke="#B8C9C3" stroke-width="5"/>
+    <!-- body -->
+    <path d="M -38 100 Q -42 22 0 18 Q 42 22 38 100 Z" fill="#4A694D"/>
+    <!-- head: monitor -->
+    <rect x="-34" y="-30" width="68" height="50" rx="6" fill="#34483D"/>
+    <rect x="-28" y="-24" width="56" height="38" rx="3" fill="#D3E9C8"/>
+    <polyline points="-20,4 -10,-6 0,0 10,-12 20,-4" fill="none" stroke="#4A694D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="-6" y="20" width="12" height="14" fill="#34483D"/>
+    <!-- violin under the chin -->
+    <g transform="translate(26 52) rotate(-35)">
+      <ellipse cx="0" cy="0" rx="13" ry="10" fill="#C8693A"/>
+      <ellipse cx="0" cy="16" rx="16" ry="12" fill="#C8693A"/>
+      <rect x="-2.5" y="-34" width="5" height="28" rx="2" fill="#7A4A2A"/>
+    </g>
+    <line x1="-30" y1="40" x2="40" y2="78" stroke="#7A4A2A" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- ===== player 2: laptop with a cello ===== -->
+  <g transform="translate(440 160)">
+    <rect x="-34" y="96" width="68" height="10" rx="4" fill="#B8C9C3"/>
+    <line x1="-28" y1="106" x2="-28" y2="150" stroke="#B8C9C3" stroke-width="5"/>
+    <line x1="28" y1="106" x2="28" y2="150" stroke="#B8C9C3" stroke-width="5"/>
+    <path d="M -38 100 Q -42 22 0 18 Q 42 22 38 100 Z" fill="#4D788E"/>
+    <!-- head: open laptop -->
+    <path d="M -30 -26 H 30 Q 34 -26 34 -22 V 10 H -34 V -22 Q -34 -26 -30 -26 Z" fill="#34483D"/>
+    <rect x="-28" y="-20" width="56" height="26" rx="2" fill="#E9F1F4"/>
+    <text x="0" y="-2" font-size="13" font-weight="bold" fill="#4D788E" text-anchor="middle">VPN</text>
+    <path d="M -42 10 H 42 L 36 20 H -36 Z" fill="#4F6257"/>
+    <!-- cello between the knees -->
+    <g transform="translate(-4 112)">
+      <ellipse cx="0" cy="-26" rx="18" ry="16" fill="#C8693A"/>
+      <ellipse cx="0" cy="2" rx="22" ry="20" fill="#C8693A"/>
+      <rect x="-3" y="-80" width="6" height="44" rx="2" fill="#7A4A2A"/>
+      <line x1="0" y1="20" x2="0" y2="36" stroke="#7A4A2A" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- ===== player 3: cloud GPU with a trumpet ===== -->
+  <g transform="translate(760 160)">
+    <rect x="-34" y="96" width="68" height="10" rx="4" fill="#B8C9C3"/>
+    <line x1="-28" y1="106" x2="-28" y2="150" stroke="#B8C9C3" stroke-width="5"/>
+    <line x1="28" y1="106" x2="28" y2="150" stroke="#B8C9C3" stroke-width="5"/>
+    <path d="M -38 100 Q -42 22 0 18 Q 42 22 38 100 Z" fill="#9A7B2F"/>
+    <!-- head: cloud -->
+    <path d="M -34 18 Q -50 18 -46 2 Q -44 -12 -28 -10 Q -24 -32 -2 -30 Q 18 -32 22 -14 Q 40 -18 44 0 Q 48 18 30 18 Z" fill="#E9EEE6" stroke="#8FA790" stroke-width="3"/>
+    <text x="0" y="8" font-size="15" font-weight="bold" fill="#5A775D" text-anchor="middle">GPU</text>
+    <!-- trumpet -->
+    <g transform="translate(20 60) rotate(-12)">
+      <rect x="-10" y="-4" width="46" height="8" rx="3" fill="#D3BF8B"/>
+      <path d="M 34 -4 L 58 -16 L 58 16 L 34 4 Z" fill="#D3BF8B"/>
+      <rect x="2" y="-12" width="4" height="8" fill="#9A7B2F"/>
+      <rect x="10" y="-12" width="4" height="8" fill="#9A7B2F"/>
+      <rect x="18" y="-12" width="4" height="8" fill="#9A7B2F"/>
+    </g>
+  </g>
+
+  <!-- ===== player 4: supercomputer with a drum ===== -->
+  <g transform="translate(1030 200)">
+    <rect x="-34" y="96" width="68" height="10" rx="4" fill="#B8C9C3"/>
+    <line x1="-28" y1="106" x2="-28" y2="150" stroke="#B8C9C3" stroke-width="5"/>
+    <line x1="28" y1="106" x2="28" y2="150" stroke="#B8C9C3" stroke-width="5"/>
+    <path d="M -38 100 Q -42 22 0 18 Q 42 22 38 100 Z" fill="#53786D"/>
+    <!-- head: server rack -->
+    <rect x="-26" y="-48" width="52" height="68" rx="5" fill="#34483D"/>
+    <rect x="-20" y="-42" width="40" height="12" rx="2" fill="#E9F1F4"/>
+    <rect x="-20" y="-26" width="40" height="12" rx="2" fill="#E9F1F4"/>
+    <rect x="-20" y="-10" width="40" height="12" rx="2" fill="#E9F1F4"/>
+    <circle cx="12" cy="-36" r="2.5" fill="#91AE85"/>
+    <circle cx="12" cy="-20" r="2.5" fill="#91AE85"/>
+    <circle cx="12" cy="-4" r="2.5" fill="#C8693A"/>
+    <!-- drum -->
+    <g transform="translate(-6 118)">
+      <rect x="-30" y="-14" width="60" height="30" fill="#C8693A"/>
+      <ellipse cx="0" cy="-14" rx="30" ry="9" fill="#FBF5E6" stroke="#9A7B2F" stroke-width="2"/>
+      <ellipse cx="0" cy="16" rx="30" ry="9" fill="#C8693A"/>
+      <line x1="22" y1="-46" x2="6" y2="-18" stroke="#7A4A2A" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- ===== music stands with jobs instead of scores ===== -->
+  <!-- stand 1 -->
+  <g transform="translate(196 384)">
+    <use href="#stand" x="0" y="44"/>
+    <g transform="rotate(-6)">
+      <rect x="-62" y="-36" width="124" height="80" rx="6" fill="#FFFFFF" stroke="#91AE85" stroke-width="2.5"/>
+      <text x="-50" y="-14" font-size="13" font-weight="bold" fill="#34483D">simulation 1</text>
+      <rect x="-50" y="-6" width="64" height="18" rx="9" fill="#D3E9C8"/>
+      <text x="-18" y="7.5" font-size="11.5" font-weight="bold" fill="#4A694D" text-anchor="middle">Running</text>
+      <rect x="-50" y="22" width="100" height="6" rx="3" fill="#E6EDDF"/>
+      <rect x="-50" y="22" width="62" height="6" rx="3" fill="#4A694D"/>
+      <text x="50" y="38" font-size="11" fill="#58645A" text-anchor="end">62% · ETA 4 min</text>
+    </g>
+  </g>
+  <!-- stand 2 -->
+  <g transform="translate(452 344)">
+    <use href="#stand" x="0" y="44"/>
+    <g transform="rotate(-3)">
+      <rect x="-62" y="-36" width="124" height="80" rx="6" fill="#FFFFFF" stroke="#98B1BC" stroke-width="2.5"/>
+      <text x="-50" y="-14" font-size="13" font-weight="bold" fill="#34483D">sweep 3/12</text>
+      <rect x="-50" y="-6" width="76" height="18" rx="9" fill="#E9F1F4"/>
+      <text x="-12" y="7.5" font-size="11.5" font-weight="bold" fill="#4D788E" text-anchor="middle">Dispatched</text>
+      <rect x="-50" y="22" width="100" height="6" rx="3" fill="#E6EDDF"/>
+      <text x="50" y="38" font-size="11" fill="#58645A" text-anchor="end">starting</text>
+    </g>
+  </g>
+  <!-- stand 3 -->
+  <g transform="translate(748 344)">
+    <use href="#stand" x="0" y="44"/>
+    <g transform="rotate(3)">
+      <rect x="-62" y="-36" width="124" height="80" rx="6" fill="#FFFFFF" stroke="#D3BF8B" stroke-width="2.5"/>
+      <text x="-50" y="-14" font-size="13" font-weight="bold" fill="#34483D">training 7</text>
+      <rect x="-50" y="-6" width="80" height="18" rx="9" fill="#FBF5E6"/>
+      <text x="-10" y="7.5" font-size="11.5" font-weight="bold" fill="#9A7B2F" text-anchor="middle">Recovering</text>
+      <rect x="-50" y="22" width="100" height="6" rx="3" fill="#E6EDDF"/>
+      <rect x="-50" y="22" width="100" height="6" rx="3" fill="#9A7B2F"/>
+      <text x="50" y="38" font-size="11" fill="#58645A" text-anchor="end">copying results</text>
+    </g>
+  </g>
+  <!-- stand 4 -->
+  <g transform="translate(1004 384)">
+    <use href="#stand" x="0" y="44"/>
+    <g transform="rotate(6)">
+      <rect x="-62" y="-36" width="124" height="80" rx="6" fill="#FFFFFF" stroke="#8CA7B0" stroke-width="2.5"/>
+      <text x="-50" y="-14" font-size="13" font-weight="bold" fill="#34483D">baseline 2</text>
+      <rect x="-50" y="-6" width="58" height="18" rx="9" fill="#F5F8FA" stroke="#8CA7B0"/>
+      <text x="-21" y="7.5" font-size="11.5" font-weight="bold" fill="#4F6257" text-anchor="middle">Queued</text>
+      <rect x="-50" y="22" width="100" height="6" rx="3" fill="#E6EDDF"/>
+      <text x="50" y="38" font-size="11" fill="#58645A" text-anchor="end">starts in 20 min</text>
+    </g>
+  </g>
+
+  <!-- player labels -->
+  <g font-size="15" fill="#34483D" text-anchor="middle">
+    <text x="170" y="150"><tspan font-weight="bold">Lab computer</tspan><tspan fill="#58645A"> · Docker</tspan></text>
+    <text x="440" y="110"><tspan font-weight="bold">Laptop</tspan><tspan fill="#58645A"> · Docker over a VPN</tspan></text>
+    <text x="760" y="110"><tspan font-weight="bold">Cloud GPU</tspan><tspan fill="#58645A"> · Union</tspan></text>
+    <text x="1030" y="150"><tspan font-weight="bold">Supercomputer</tspan><tspan fill="#58645A"> · Slurm</tspan></text>
+  </g>
+
+  <!-- ===== conductor, seen from behind ===== -->
+  <g transform="translate(600 612) scale(0.82)">
+    <!-- podium -->
+    <rect x="-110" y="70" width="220" height="60" rx="6" fill="#4F6257"/>
+    <rect x="-120" y="62" width="240" height="14" rx="5" fill="#34483D"/>
+    <!-- legs -->
+    <rect x="-34" y="20" width="26" height="46" rx="6" fill="#29372F"/>
+    <rect x="8" y="20" width="26" height="46" rx="6" fill="#29372F"/>
+    <!-- tailcoat -->
+    <path d="M -58 -96 Q -64 -40 -50 40 L -14 32 L 0 46 L 14 32 L 50 40 Q 64 -40 58 -96 Q 30 -116 0 -116 Q -30 -116 -58 -96 Z" fill="#29372F"/>
+    <line x1="0" y1="-60" x2="0" y2="40" stroke="#1F2B24" stroke-width="2"/>
+    <!-- left arm, slightly raised -->
+    <path d="M -54 -92 Q -96 -84 -118 -118" fill="none" stroke="#29372F" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="-122" cy="-126" r="11" fill="#E8C9A8"/>
+    <!-- right arm, raised with the baton -->
+    <path d="M 54 -92 Q 92 -110 112 -158" fill="none" stroke="#29372F" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="116" cy="-168" r="11" fill="#E8C9A8"/>
+    <line x1="118" y1="-172" x2="196" y2="-246" stroke="#34483D" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="198" cy="-248" r="6" fill="#C8693A"/>
+    <!-- collar and head from behind -->
+    <path d="M -20 -116 L 0 -104 L 20 -116 Z" fill="#FDFBF7"/>
+    <ellipse cx="0" cy="-146" rx="30" ry="34" fill="#E8C9A8"/>
+    <path d="M -31 -146 Q -34 -186 0 -182 Q 34 -186 31 -146 Q 30 -132 22 -126 Q 0 -138 -22 -126 Q -30 -132 -31 -146 Z" fill="#3B2A22"/>
+  </g>
+
+  <!-- notes from the baton -->
+  <g fill="#C8693A">
+    <g transform="translate(818 436)"><ellipse cx="0" cy="0" rx="7" ry="5" transform="rotate(-20)"/><rect x="5" y="-26" width="2.5" height="26"/></g>
+    <g transform="translate(852 408) scale(0.8)"><ellipse cx="0" cy="0" rx="7" ry="5" transform="rotate(-20)"/><rect x="5" y="-26" width="2.5" height="26"/><path d="M 7.5 -26 Q 20 -20 14 -8" fill="none" stroke="#C8693A" stroke-width="2.5"/></g>
+  </g>
+
+  <text x="600" y="40" font-size="22" font-weight="bold" fill="#34483D" text-anchor="middle">Batuta conducts, the computers play</text>
+  <text x="600" y="66" font-size="15" fill="#58645A" text-anchor="middle">Each music stand holds a job instead of a score.</text>
+</svg>

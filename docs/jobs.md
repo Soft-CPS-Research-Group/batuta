@@ -28,7 +28,7 @@ Write outputs under `<base-dir>/jobs/<job_id>/`. The Hello Batuta example uses t
   results/hello.json       the result file
 ```
 
-- **Progress.** Write `progress/progress.json` with `progress_percent` and `message`. Write it to a temporary file first and rename it, so readers never see a half-written file.
+- **Progress.** Write `progress/progress.json` with `progress_percent` and `message`. Write it to a temporary file first and rename it, so readers never see a half-written file. [Report progress](lifecycle.md#report-progress) lists the other accepted fields and explains the time estimate.
 - **Results.** Write result files under `results/`. Users download them through the artifact list.
 - **Logs.** Print to standard output and standard error. The worker stores the container output in the job's log file.
 - **Exit code.** Exit with status 0 on success. A non-zero exit code marks the job as `failed`.

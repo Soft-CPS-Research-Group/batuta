@@ -26,7 +26,7 @@ A job moves through these states.
 | `stop_requested` | An operator asked an active job to stop. |
 | `finished`, `failed`, `stopped`, `canceled` | Terminal states. |
 
-The normal path is `queued`, `dispatched`, `setup`, `running` and then `finished` or `failed`. A Union job passes through `recovering` before `finished`. A job cancelled before it starts ends as `canceled`. An active job that is asked to stop goes through `stop_requested` to `stopped`.
+The normal path is `queued`, `dispatched`, `setup`, `running` and then `finished` or `failed`. A Union job passes through `recovering` before `finished`. A job cancelled before it starts ends as `canceled`. An active job that is asked to stop goes through `stop_requested` to `stopped`. [Job states and progress](lifecycle.md) shows these transitions in a diagram and follows one job through two attempts.
 
 ## Job Orchestrator
 
