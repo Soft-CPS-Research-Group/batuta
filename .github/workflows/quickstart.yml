@@ -15,6 +15,11 @@ jobs:
       - run: docker compose build hello-image orchestrator worker
       - run: docker compose up -d --wait --no-build
       - run: python3 quickstart.py verify
+      - name: Run Hello Batuta over MCP
+        run: |
+          python3 -m venv .local/mcp-venv
+          .local/mcp-venv/bin/python -m pip install -r batuta_mcp/requirements.txt
+          .local/mcp-venv/bin/python -m batuta_mcp.smoke
       - if: failure()
         run: docker compose logs --tail=80
       - if: always()
