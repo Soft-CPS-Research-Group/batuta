@@ -48,3 +48,31 @@ html_context = {
     "github_version": "main",
     "conf_py_path": "/docs/",
 }
+
+# Public address of the site. Sphinx adds canonical links from it, and the
+# sitemap below lists every page under it for search engines.
+html_baseurl = "https://soft-cps-research-group.github.io/batuta/"
+
+
+def _write_sitemap(app, exception):
+    """Write sitemap.xml with one entry per documentation page."""
+    if exception or app.builder.name != "html":
+        return
+    from pathlib import Path
+    from xml.sax.saxutils import escape
+
+    urls = []
+    for docname in sorted(app.env.found_docs):
+        page = "" if docname == root_doc else app.builder.get_target_uri(docname)
+        urls.append(f"  <url><loc>{escape(html_baseurl + page)}</loc></url>")
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(urls)
+        + "\n</urlset>\n"
+    )
+    Path(app.outdir, "sitemap.xml").write_text(sitemap, encoding="utf-8")
+
+
+def setup(app):
+    app.connect("build-finished", _write_sitemap)
