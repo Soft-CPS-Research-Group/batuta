@@ -28,7 +28,7 @@ Batuta releases are published on the [releases page](https://github.com/Soft-CPS
 
 Each release tag `vX.Y.Z` in this repository has a matching tag `batuta-vX.Y.Z` in both component repositories, on the revisions pinned by that release's manifest. A clean GitHub Actions runner built each release, ran the quickstart and downloaded the result of the Hello Batuta job.
 
-The web console and the MCP server were added to the main branch after v0.1.1 and are not yet part of a release. They use the same component revisions as v0.1.1.
+The web console, the MCP server and the documentation site were added to the main branch after v0.1.1 and are not yet part of a release. The main branch also pins newer component revisions than v0.1.1. They add two small fixes: the laptop helper has no laboratory VPN default, and the Slurm executor's default memory is 16 GB in the code as in its Compose file.
 
 ## Reproduce an installation
 

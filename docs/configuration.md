@@ -211,7 +211,7 @@ The Job Orchestrator repository contains an `.env.example` file with neutral val
 | `DEUCALION_SLURM_PARTITION_GPU` | none, `normal-a100-80` when `WORKER_ID` is `deucalion` | Partition for GPU jobs. |
 | `DEUCALION_SLURM_TIME` | `04:00:00` | Default time limit. |
 | `DEUCALION_SLURM_CPUS_PER_TASK` | `4` | Default CPUs per task. |
-| `DEUCALION_SLURM_MEM_GB` | `8`, `16` in Compose | Default memory in GB. |
+| `DEUCALION_SLURM_MEM_GB` | `16` | Default memory in GB. |
 | `DEUCALION_SLURM_GPUS` | `0` | Default GPUs. `0` means a CPU job. |
 | `DEUCALION_MODULES` | none | Environment modules that the batch script loads with `module load`. |
 | `DEUCALION_SIF_REGISTRY` | `docker.io` | Registry of the Singularity images. |
@@ -263,7 +263,7 @@ The Job Orchestrator repository contains an `.env.example` file with neutral val
 | `SHUTDOWN_TIMEOUT` | `120` | Seconds `stop` waits for the active job. |
 | `LEAVE_MOUNT` | `0` | Set to `1` to keep the folder mounted after `stop`. |
 | `PULL_BEFORE_START` | `0` | Set to `1` to pull images before `start`. |
-| `VPN_CONNECTION` | set it | NetworkManager VPN profile name. |
+| `VPN_CONNECTION` | none | NetworkManager VPN profile name. Empty skips the VPN. |
 | `VPN_REQUIRED` | `1` | Set to `0` to skip the VPN. |
 | `VPN_WATCHDOG` | `1` | Set to `0` to turn off the VPN and NFS watchdog. |
 | `VPN_CHECK_INTERVAL` | `30` | Seconds between watchdog checks. |

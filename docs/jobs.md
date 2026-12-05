@@ -75,6 +75,6 @@ curl -s -H "Authorization: Bearer $BATUTA_TOKEN" -H "Content-Type: application/j
   "http://127.0.0.1:$BATUTA_PORT/api/execution/v1/jobs"
 ```
 
-The Job Orchestrator also ships a small command-line client, `python -m app.execution_cli`, with the commands `inputs`, `submit`, `status` and `artifacts`. It reads `EXECUTION_URL` and `EXECUTION_TOKEN` from the environment. The [client contract](https://github.com/Soft-CPS-Research-Group/job_orchestrator_agent/blob/ecdfbfd29aa2ab78570d74c3ed014cd63f802c80/docs/execution-boundary.md) in the Job Orchestrator repository gives the exact request formats, including the digest of an input folder.
+The Job Orchestrator also ships a small command-line client, `python -m app.execution_cli`, with the commands `inputs`, `submit`, `status` and `artifacts`. It reads `EXECUTION_URL` and `EXECUTION_TOKEN` from the environment. The [client contract](https://github.com/Soft-CPS-Research-Group/job_orchestrator_agent/blob/15815563ea60767d0f87ebe3707579266389a201/docs/execution-boundary.md) in the Job Orchestrator repository gives the exact request formats, including the digest of an input folder.
 
 The running Job Orchestrator also serves interactive API documentation at `/docs`.

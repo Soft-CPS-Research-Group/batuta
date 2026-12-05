@@ -81,7 +81,7 @@ sudo scripts/local_worker.sh status
 sudo scripts/local_worker.sh logs
 ```
 
-`NFS_SERVER` has no default. The script stops with a message if it is empty. Set `VPN_CONNECTION` to the name of an existing NetworkManager profile, or set `VPN_REQUIRED=0` if the laptop reaches the network without a VPN. The [laptop helper settings](configuration.md#laptop-helper-script) lists every variable the script reads.
+`NFS_SERVER` has no default. The script stops with a message if it is empty. Set `VPN_CONNECTION` to the name of an existing NetworkManager profile. Leave it empty, or set `VPN_REQUIRED=0`, if the laptop reaches the network without a VPN. The [laptop helper settings](configuration.md#laptop-helper-script) lists every variable the script reads.
 
 Add the laptop's worker ID to `REMOTE_WORKER_HOSTS` on the Job Orchestrator, so that a short VPN drop does not fail a running job straight away.
 

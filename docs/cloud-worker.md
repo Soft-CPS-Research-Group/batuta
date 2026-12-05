@@ -52,7 +52,7 @@ If the object storage uses a private certificate authority, mount its certificat
 
 The worker runs one job at a time by default. Set `WORKER_MAX_ACTIVE_JOBS` to allow several concurrent cloud runs. Recovering jobs count towards that limit.
 
-The [Union settings](configuration.md#union-executor) list the timeouts, retry and recovery limits, and resource requests with their defaults. The [Worker Agent runtime guide](https://github.com/Soft-CPS-Research-Group/job_worker_agent/blob/48c3a5b24a9b0188fe467d4fffedd7c97a95b9ea/docs/worker_runtime_overview.md#union-mode) describes the same settings from the implementation side.
+The [Union settings](configuration.md#union-executor) list the timeouts, retry and recovery limits, and resource requests with their defaults. The [Worker Agent runtime guide](https://github.com/Soft-CPS-Research-Group/job_worker_agent/blob/a095bb754821f7c90d80096e32003f883ff59da9/docs/worker_runtime_overview.md#union-mode) describes the same settings from the implementation side.
 
 ## Configure the Job Orchestrator
 
