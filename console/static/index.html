@@ -80,19 +80,27 @@
         <h1 id="datasets-title">Datasets</h1>
         <button id="use-input" type="button" class="button primary" disabled>Use a registered input</button>
       </div>
-      <p class="page-note">Immutable input snapshots used by your jobs.</p>
-      <section class="panel resource-panel" aria-label="Dataset snapshots">
-        <p id="datasets-message" class="panel-message" role="status">Loading datasets…</p>
-        <ul id="dataset-list" class="resource-list" hidden></ul>
-      </section>
+      <div class="catalog">
+        <section class="panel resource-panel" aria-labelledby="local-datasets-title">
+          <div class="section-title"><h2 id="local-datasets-title">Local folders</h2></div>
+          <p class="muted catalog-note">Unzip downloaded datasets into <code>.local/data/inputs</code>, one folder per dataset.</p>
+          <p id="folders-message" class="panel-message" role="status">Loading local folders…</p>
+          <ul id="folder-list" class="resource-list" hidden></ul>
+        </section>
+        <section class="panel resource-panel" aria-labelledby="snapshots-title">
+          <div class="section-title"><h2 id="snapshots-title">Registered snapshots</h2></div>
+          <p id="datasets-message" class="panel-message" role="status">Loading datasets…</p>
+          <ul id="dataset-list" class="resource-list" hidden></ul>
+        </section>
+      </div>
     </section>
 
     <section id="configs-view" aria-labelledby="configs-title" hidden>
       <div class="page-heading">
         <h1 id="configs-title">Configs</h1>
         <label class="button secondary file-button">
-          <input id="import-config" type="file" accept=".json,application/json" disabled>
-          Import JSON
+          <input id="import-config" type="file" accept=".yaml,.yml,.json" disabled>
+          Import configuration
         </label>
       </div>
       <p id="import-message" class="error" role="status" hidden></p>
@@ -135,7 +143,8 @@
       <div class="field-pair">
         <div>
           <label for="image-tag">Image tag</label>
-          <input id="image-tag" name="image" maxlength="128" placeholder="Default">
+          <input id="image-tag" name="image" maxlength="128" placeholder="Default image" list="used-image-tags">
+          <datalist id="used-image-tags"></datalist>
         </div>
         <div>
           <label for="target">Destination</label>
@@ -147,12 +156,25 @@
         </div>
       </div>
       <div class="section-title config-label">
-        <label for="config">Configuration <small>JSON object</small></label>
-        <button class="text-button" id="example" type="button">Load Hello Batuta</button>
+        <label for="config">Configuration</label>
+        <div class="config-actions">
+          <label class="text-button file-button">
+            <input id="launcher-config-file" type="file" accept=".yaml,.yml,.json">
+            Import YAML or JSON
+          </label>
+          <button class="text-button" id="example" type="button">Load Hello Batuta</button>
+        </div>
       </div>
       <textarea id="config" name="config" rows="6" spellcheck="false" required></textarea>
+      <div class="dataset-field">
+        <label for="dataset-choice">Dataset</label>
+        <select id="dataset-choice" aria-describedby="dataset-help">
+          <option value="">No dataset selected</option>
+        </select>
+        <p class="muted input-help" id="dataset-help" hidden></p>
+      </div>
       <details id="job-inputs">
-        <summary>Dataset inputs</summary>
+        <summary>Advanced dataset inputs</summary>
         <label for="input-refs">Registered snapshot references <small>JSON array</small></label>
         <p class="muted input-help" id="input-help">Use the name and SHA-256 returned by the Execution API when an input is registered. Reference the snapshot in the configuration if your image expects it.</p>
         <textarea id="input-refs" aria-describedby="input-help" rows="3" spellcheck="false" placeholder='[{"name":"…","sha256":"…"}]'></textarea>

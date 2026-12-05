@@ -61,6 +61,7 @@ services:
 
   console:
     profiles: [console]
+    user: "${BATUTA_CONSOLE_USER:-65534:65534}"
     build:
       context: .
       dockerfile: console/Dockerfile
@@ -71,6 +72,13 @@ services:
       BATUTA_WORKER_ID: ${BATUTA_WORKER_ID}
     ports:
       - "127.0.0.1:${BATUTA_CONSOLE_PORT:-18080}:8080"
+    volumes:
+      - type: bind
+        source: ${BATUTA_DATA_DIR}/inputs
+        target: /inputs
+        read_only: true
+        bind:
+          create_host_path: false
     read_only: true
     depends_on:
       orchestrator:

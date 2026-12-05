@@ -7,6 +7,9 @@ const dialog = byId("launch-dialog");
 const outputDialog = byId("output-dialog");
 const outputButtons = [...document.querySelectorAll("[data-output]")];
 const inputRefs = byId("input-refs");
+const datasetChoice = byId("dataset-choice");
+const registeredDatasets = new Map();
+let inputFolders = [];
 const statusFilter = byId("job-status");
 const helloConfig = { message: "hello" };
 const form = byId("launch-form");
@@ -38,8 +41,8 @@ function show(id, text, isError = false) {
   element.classList.toggle("error", isError);
 }
 
-async function api(path, body) {
-  const options = { signal: AbortSignal.timeout(18000) };
+async function api(path, body, timeout = 18000) {
+  const options = { signal: AbortSignal.timeout(timeout) };
   if (body !== undefined) {
     options.method = "POST";
     options.headers = { "Content-Type": "application/json" };
@@ -263,22 +266,71 @@ function actionButton(label, action) {
 }
 
 function renderDatasets(jobs) {
-  const snapshots = new Map();
   for (const job of jobs) {
-    const inputs = job.job_info?.execution?.inputs ?? job.job_meta?.execution?.inputs ?? [];
-    for (const { name, sha256 } of inputs) {
-      snapshots.set(name, { name, sha256 });
+    const execution = job.job_info?.execution ?? job.job_meta?.execution;
+    for (const { name, sha256 } of execution?.inputs ?? []) {
+      const label = execution.source?.dataset_labels?.[name] ?? registeredDatasets.get(name)?.label ?? name;
+      registeredDatasets.set(name, { name, sha256, label });
     }
   }
 
   renderList("dataset-list", "datasets-message", errors.jobs, "Datasets appear here after a job uses a registered input.",
-    [...snapshots.values()], (snapshot) => {
+    [...registeredDatasets.values()], (snapshot) => {
       const row = element("li");
       const content = element("div");
-      content.append(element("code", snapshot.name), element("small", `SHA-256 · ${snapshot.sha256}`));
+      const label = element("strong", snapshot.label);
+      label.title = snapshot.name;
+      content.append(label, element("small", `SHA-256 · ${snapshot.sha256}`));
       row.append(content, actionButton("Use in job", () => useRegisteredInput(snapshot)));
       return row;
     });
+  updateDatasetChoices();
+}
+
+function updateDatasetChoices() {
+  const registered = [...registeredDatasets.values()].map(({ name, label }) => [`snapshot:${name}`, label]);
+  const model = [["Local folders", inputFolders.map((name) => [`folder:${name}`, name])],
+    ["Registered snapshots", registered]];
+  if (!changed("dataset-choices", model)) return;
+  const selection = datasetChoice.value;
+  datasetChoice.replaceChildren(new Option("No dataset selected", ""));
+  for (const [label, rows] of model) {
+    if (!rows.length) continue;
+    const group = element("optgroup");
+    group.label = label;
+    group.append(...rows.map(([value, name]) => new Option(name, value)));
+    datasetChoice.append(group);
+  }
+  datasetChoice.value = [...datasetChoice.options].some((option) => option.value === selection) ? selection : "";
+  updateDatasetHelp();
+}
+
+function updateDatasetHelp() {
+  const message = datasetChoice.value.startsWith("folder:")
+    ? "Batuta will register the folder and bind dataset_name and dataset_path in the config when present."
+    : datasetChoice.value
+      ? "Batuta will attach this snapshot and bind dataset_name and dataset_path in the config when present."
+      : "";
+  show("dataset-help", message);
+}
+
+async function loadInputFolders() {
+  let error;
+  try {
+    inputFolders = (await api("input-folders")).folders;
+  } catch (failure) {
+    error = failure.message;
+  }
+  renderList("folder-list", "folders-message", error, "No datasets in the local input folder.", inputFolders, (name) => {
+    const row = element("li");
+    row.append(element("strong", name), actionButton("Use folder", () => {
+      loadCustomJob("", {});
+      datasetChoice.value = `folder:${name}`;
+      updateDatasetHelp();
+    }));
+    return row;
+  });
+  updateDatasetChoices();
 }
 
 function artifactURL(id, path) {
@@ -322,6 +374,10 @@ function renderConfigs(jobs) {
 
 function renderWorkspace() {
   const jobs = [...workspace.jobs].sort((a, b) => new Date(b.submitted_at) - new Date(a.submitted_at));
+  const tags = [...new Set(jobs.map((job) => job.job_info?.image_tag).filter(Boolean))].slice(0, 20);
+  if (changed("image-tags", tags)) {
+    byId("used-image-tags").replaceChildren(...tags.map((tag) => new Option(tag)));
+  }
   renderJobs(jobs);
   renderSidebar(jobs);
   renderDatasets(jobs);
@@ -358,6 +414,8 @@ function loadExample() {
   byId("config").value = JSON.stringify(helloConfig, null, 2);
   target.value = settings.hello_worker ? `host:${settings.hello_worker}` : "";
   inputRefs.value = "";
+  datasetChoice.value = "";
+  updateDatasetHelp();
   byId("job-inputs").open = false;
   show("submission-message", "");
 }
@@ -365,6 +423,7 @@ function loadExample() {
 function openJob() {
   show("submission-message", "");
   if (!dialog.open) dialog.showModal();
+  loadInputFolders();
 }
 
 function loadCustomJob(name, config) {
@@ -373,31 +432,62 @@ function loadCustomJob(name, config) {
   target.value = "";
   byId("config").value = JSON.stringify(config, null, 2);
   inputRefs.value = "";
+  datasetChoice.value = "";
+  updateDatasetHelp();
   byId("job-inputs").open = false;
   openJob();
 }
 
 function useRegisteredInput(snapshot) {
   loadCustomJob("", {});
-  if (snapshot) inputRefs.value = JSON.stringify([snapshot], null, 2);
-  byId("job-inputs").open = true;
-  inputRefs.focus();
+  if (snapshot) {
+    datasetChoice.value = `snapshot:${snapshot.name}`;
+    updateDatasetHelp();
+  } else {
+    byId("job-inputs").open = true;
+    inputRefs.focus();
+  }
 }
 
-async function importConfig(input) {
+async function importConfig(input, inLauncher = false) {
   const [file] = input.files;
   input.value = "";
   if (!file) return;
-  show("import-message", "");
+  const message = inLauncher ? "submission-message" : "import-message";
+  show(message, "");
   try {
-    if (file.size > 1024 * 1024) throw new Error("Choose a JSON file smaller than 1 MiB.");
-    const config = JSON.parse(await file.text());
+    if (file.size > 1024 * 1024) throw new Error("Choose a configuration file smaller than 1 MiB.");
+    const text = await file.text();
+    const config = /\.ya?ml$/i.test(file.name)
+      ? await api("config/parse", { text })
+      : JSON.parse(text);
     if (!config || Array.isArray(config) || typeof config !== "object") {
       throw new Error("The configuration must be a JSON object.");
     }
-    loadCustomJob(file.name.replace(/\.json$/i, "").slice(0, 160), config);
+    const name = file.name.replace(/\.(json|ya?ml)$/i, "").slice(0, 160);
+    if (inLauncher) {
+      const job = byId("job-name");
+      if (job.value === "Hello Batuta") byId("image-tag").value = "";
+      if (!job.value.trim() || job.value === "Hello Batuta") job.value = name;
+      byId("config").value = JSON.stringify(config, null, 2);
+      show(message, `Imported ${file.name}.`);
+    } else {
+      loadCustomJob(name, config);
+    }
+    const datasetName = config.simulator?.dataset_name ?? config.dataset_name;
+    if (typeof datasetName === "string" && !datasetChoice.value) {
+      const draft = byId("config").value;
+      await loadInputFolders();
+      if (draft === byId("config").value && !datasetChoice.value) {
+        const matching = [...registeredDatasets.values()].filter((snapshot) => snapshot.label === datasetName);
+        if (inputFolders.includes(datasetName)) datasetChoice.value = `folder:${datasetName}`;
+        else if (registeredDatasets.has(datasetName)) datasetChoice.value = `snapshot:${datasetName}`;
+        else if (matching.length === 1) datasetChoice.value = `snapshot:${matching[0].name}`;
+        updateDatasetHelp();
+      }
+    }
   } catch (error) {
-    show("import-message", error.message, true);
+    show(message, error.message, true);
   }
 }
 
@@ -567,6 +657,27 @@ async function loadArtifacts(current) {
   }
 }
 
+async function prepareDataset(selection, config, inputs) {
+  if (!selection) return;
+  const delimiter = selection.indexOf(":");
+  const kind = selection.slice(0, delimiter);
+  const value = selection.slice(delimiter + 1);
+  let snapshot = registeredDatasets.get(value);
+  if (kind === "folder") {
+    show("submission-message", "Registering the dataset…");
+    snapshot = { ...await api("input-folders", { folder: value }, 90000), label: value };
+    registeredDatasets.set(snapshot.name, snapshot);
+  }
+  if (!snapshot) throw new Error("The selected dataset is unavailable.");
+  for (const section of [config, config.simulator]) {
+    if (!section || typeof section !== "object") continue;
+    if (Object.hasOwn(section, "dataset_name")) section.dataset_name = snapshot.name;
+    if (Object.hasOwn(section, "dataset_path")) section.dataset_path = `/data/datasets/${snapshot.name}/schema.json`;
+  }
+  if (!inputs.some(({ name }) => name === snapshot.name)) inputs.push(snapshot);
+  return { dataset_labels: { [snapshot.name]: snapshot.label } };
+}
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const submit = byId("submit");
@@ -602,18 +713,22 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   const payload = { job_name: jobName, config };
-  if (inputs.length) payload.inputs = inputs.map(({ name, sha256 }) => ({ name, sha256 }));
   const tag = byId("image-tag").value.trim();
   if (tag) payload.image_tag = tag;
   if (target.value.startsWith("host:")) payload.target_host = target.value.slice(5);
   if (target.value.startsWith("profile:")) payload.target_worker_profile = target.value.slice(8);
 
-  const signature = JSON.stringify(payload);
-  if (lastRequest?.signature !== signature) lastRequest = { signature, key: crypto.randomUUID() };
+  const selection = datasetChoice.value;
   submit.disabled = true;
   byId("example").disabled = true;
   show("submission-message", "Submitting…");
   try {
+    const source = await prepareDataset(selection, config, inputs);
+    if (source) payload.source = source;
+    if (inputs.length) payload.inputs = inputs.map(({ name, sha256 }) => ({ name, sha256 }));
+    const signature = JSON.stringify(payload);
+    if (lastRequest?.signature !== signature) lastRequest = { signature, key: crypto.randomUUID() };
+    show("submission-message", "Submitting…");
     const job = await api("jobs", { ...payload, idempotency_key: lastRequest.key });
     lastRequest = null;
     dialog.close();
@@ -641,6 +756,7 @@ function showView() {
     else link.removeAttribute("aria-current");
     byId(`${link.dataset.view}-view`).hidden = !active;
   }
+  if (selected === "datasets") loadInputFolders();
 }
 
 window.addEventListener("hashchange", showView);
@@ -655,6 +771,8 @@ byId("use-example").addEventListener("click", () => {
 });
 byId("use-input").addEventListener("click", () => useRegisteredInput());
 byId("import-config").addEventListener("change", (event) => importConfig(event.currentTarget));
+byId("launcher-config-file").addEventListener("change", (event) => importConfig(event.currentTarget, true));
+datasetChoice.addEventListener("change", updateDatasetHelp);
 byId("close-output").addEventListener("click", () => outputDialog.close());
 outputButtons.forEach((button) => button.addEventListener("click", () => showOutputView(button.dataset.output)));
 showView();
