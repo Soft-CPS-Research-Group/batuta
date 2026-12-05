@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Batuta · Execution console</title>
+  <link rel="icon" href="/batuta-logo-maestro.png" type="image/png">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <img class="brand" src="/batuta-logo-maestro.png" alt="Batuta" width="172" height="57">
+      <span class="connection" id="connection" role="status">Connecting to Orchestrator…</span>
+    </div>
+  </header>
+
+  <main class="frame">
+    <div class="titlebar">
+      <div>
+        <h1>Execution console</h1>
+        <p id="namespace" class="muted" hidden></p>
+      </div>
+      <button id="refresh" type="button" class="button secondary">Refresh</button>
+    </div>
+
+    <div class="workspace">
+      <section class="monitor" aria-labelledby="activity-title">
+        <h2 id="activity-title">Activity</h2>
+        <div class="views" aria-label="Activity views" role="group">
+          <button type="button" data-view="jobs" aria-pressed="true" aria-controls="activity">Jobs</button>
+          <button type="button" data-view="queue" aria-pressed="false" aria-controls="activity">Queue <span id="queue-count" hidden></span></button>
+          <button type="button" data-view="hosts" aria-pressed="false" aria-controls="activity">Workers</button>
+        </div>
+        <div id="activity" class="activity">
+          <p id="activity-message" class="panel-message" role="status">Loading jobs…</p>
+          <div class="table-wrap">
+            <table id="activity-table" hidden>
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="launch" aria-labelledby="launch-title">
+        <div class="section-title">
+          <h2 id="launch-title">Launch a job</h2>
+          <button class="text-button" id="example" type="button" disabled>Load Hello Batuta</button>
+        </div>
+        <form id="launch-form">
+          <label for="job-name">Job name</label>
+          <input id="job-name" name="name" maxlength="160" required>
+          <div class="field-pair">
+            <div>
+              <label for="image-tag">Image tag</label>
+              <input id="image-tag" name="image" maxlength="128" placeholder="Default">
+            </div>
+            <div>
+              <label for="target">Destination</label>
+              <select id="target" name="target">
+                <option value="">Automatic</option>
+                <option value="profile:cpu">CPU profile</option>
+                <option value="profile:gpu">GPU profile</option>
+              </select>
+            </div>
+          </div>
+          <label for="config">Configuration <small>JSON object</small></label>
+          <textarea id="config" name="config" rows="6" spellcheck="false" required></textarea>
+          <div class="form-actions">
+            <button type="submit" class="button primary" id="submit" disabled>Submit job</button>
+            <p id="submission-message" role="status" hidden></p>
+          </div>
+        </form>
+      </section>
+
+      <section class="inspector" aria-labelledby="inspector-title">
+        <div class="section-title">
+          <h2 id="inspector-title" tabindex="-1">Job details</h2>
+          <span id="detail-status" hidden></span>
+        </div>
+        <p id="detail-empty" class="panel-message">Select a job to inspect its progress, logs and artifacts.</p>
+        <div id="detail-content" hidden>
+          <div class="job-identity">
+            <strong id="detail-name"></strong>
+            <code id="detail-id"></code>
+          </div>
+          <p id="detail-error" class="error" role="status" hidden></p>
+          <div class="progress-view">
+            <div class="section-title">
+              <h3>Progress</h3>
+              <span id="progress-value" hidden></span>
+            </div>
+            <progress id="progress-bar" aria-label="Job progress" max="100" hidden></progress>
+            <p id="progress-message" class="muted" hidden></p>
+            <pre id="progress-data" tabindex="0" hidden></pre>
+          </div>
+          <details id="logs">
+            <summary>Logs</summary>
+            <p id="logs-message" class="muted" role="status" hidden></p>
+            <pre id="log-output" tabindex="0" hidden></pre>
+          </details>
+          <details id="artifacts">
+            <summary>Artifacts</summary>
+            <p id="artifacts-message" class="muted" role="status" hidden></p>
+            <ul id="artifact-list" class="file-list" hidden></ul>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

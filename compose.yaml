@@ -59,5 +59,27 @@ services:
     image: ${COMPOSE_PROJECT_NAME}/hello:1
     build: ./examples/hello
 
+  console:
+    profiles: [console]
+    build:
+      context: .
+      dockerfile: console/Dockerfile
+    environment:
+      EXECUTION_URL: http://orchestrator:8011
+      EXECUTION_NAMESPACE: ${BATUTA_CONSOLE_NAMESPACE:-demo}
+      BATUTA_TOKEN: ${BATUTA_TOKEN:-}
+      BATUTA_WORKER_ID: ${BATUTA_WORKER_ID}
+    ports:
+      - "127.0.0.1:${BATUTA_CONSOLE_PORT:-18080}:8080"
+    read_only: true
+    depends_on:
+      orchestrator:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
 volumes:
   database:
