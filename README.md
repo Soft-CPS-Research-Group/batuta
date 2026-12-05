@@ -1,5 +1,7 @@
 # Batuta
 
+<img src="docs/images/batuta-logo-maestro.png" alt="Batuta logo" width="420">
+
 Batuta dispatches research experiments to the computers a group already has. The Job Orchestrator records submissions, manages the queue and serves artifacts. Worker Agents run jobs through Docker, Union or Slurm and report their progress back to the Orchestrator.
 
 ![Batuta architecture](docs/images/batuta-architecture.png)
