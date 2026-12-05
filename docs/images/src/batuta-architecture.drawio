@@ -82,7 +82,7 @@
         <mxCell id="txt-17" value="Execution inputs" style="html=1;fontFamily=Arial;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontSize=17;fontStyle=1;fontColor=#29233A;" vertex="1" parent="1">
           <mxGeometry x="594" y="172" width="208" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="txt-18" value="Input snapshots and job image" style="html=1;fontFamily=Arial;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontSize=14;fontStyle=0;fontColor=#4F6257;" vertex="1" parent="1">
+        <mxCell id="txt-18" value="Input snapshots and image tag" style="html=1;fontFamily=Arial;whiteSpace=wrap;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontSize=14;fontStyle=0;fontColor=#4F6257;" vertex="1" parent="1">
           <mxGeometry x="594" y="194" width="208" height="20" as="geometry" />
         </mxCell>
         <mxCell id="records" value="" style="html=1;fontFamily=Arial;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=13;fillColor=#FFFFFF;strokeColor=#D9AD90;strokeWidth=1.15;" vertex="1" parent="1">
