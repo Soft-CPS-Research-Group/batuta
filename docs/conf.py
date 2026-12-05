@@ -38,6 +38,8 @@ html_theme_options = {
     "collapse_navigation": False,
     "navigation_depth": 2,
     "logo_only": True,
+    # The logo has dark text, so use the light background of the web console.
+    "style_nav_header_background": "#f4f1eb",
 }
 html_context = {
     "display_github": True,
