@@ -1,6 +1,6 @@
 # Run your own jobs
 
-This page shows how to run your own code with Batuta. It first describes what a job image receives and what it should write, then how the Job Orchestrator chooses the image, and then the Execution API calls for submitting, following and collecting a job, in the order you use them.
+This page shows how to run your own code with Batuta. It first describes what a job image receives and what it should write, then how the Job Orchestrator chooses the image, and then the Batuta API calls for submitting, following and collecting a job, in the order you use them.
 
 The example in `examples/hello` is a complete job image. Read `examples/hello/hello.py` next to this page.
 
@@ -13,7 +13,7 @@ A Docker worker starts the job image with the shared data folder mounted at `/da
 ```
 
 - `--config` points to the resolved configuration of the job as a YAML file. It contains the `config` object from the submission.
-- `--job_id` is the job ID that the Execution API returned.
+- `--job_id` is the job ID that the Batuta API returned.
 - `--base-dir` is added when the worker keeps each attempt in its own folder, which current Docker workers do. Write all outputs under it. When it is missing, use `/data`.
 
 The container also receives the environment variable `OPEVA_JOB_NAME`, and `MLFLOW_TRACKING_URI` and `MLFLOW_UI_BASE_URL` when the Job Orchestrator sets them.

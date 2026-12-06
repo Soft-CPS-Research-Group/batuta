@@ -23,9 +23,9 @@ Batuta has two components:
 - The **Job Orchestrator** is a FastAPI service backed by PostgreSQL. It records submissions, manages the queue, chooses a destination for each job and serves status, logs and artifacts.
 - A **Worker Agent** runs on or near each computer that executes jobs. It claims work from the Job Orchestrator, runs it with Docker, Union (hosted Flyte on cloud GPUs) or Slurm over SSH, and reports progress back.
 
-Users and programs talk to the Job Orchestrator through the **Execution API**. This repository adds three clients of that API: a quickstart script, an optional web console and an optional MCP server.
+Users and programs talk to the Job Orchestrator from their **workspace** through the **Batuta API**. This repository adds three clients of that API: a quickstart script, an optional web console and an optional MCP server.
 
-![Batuta architecture. Scripts, MCP clients and the web console submit jobs and retrieve results through the Execution API. Worker Agents claim jobs, run them locally with Docker or submit them to a remote scheduler, and report status and outputs.](images/batuta-architecture.png)
+![Batuta architecture. The Job Orchestrator and the Worker Agents form Batuta, shown as a dashed box with the Batuta logo, and the workspace stays outside it. From the workspace, scripts, MCP clients and the web console submit jobs and retrieve results through the Batuta API, the band at the top of the box. Worker Agents claim jobs, run them locally with Docker or submit them to a remote scheduler, and report status and outputs.](images/batuta-architecture.png)
 
 The optional web console shows jobs, workers and the queue in one view.
 
@@ -36,7 +36,7 @@ The optional web console shows jobs, workers and the queue in one view.
 Follow the pages in this order if Batuta is new to you.
 
 1. [Quickstart](quickstart.md) runs PostgreSQL, the Job Orchestrator and one CPU Docker worker on a single Linux host and checks them with a small job.
-2. [Concepts](concepts.md) explains jobs, attempts, workers, the Execution API and how Batuta recovers from lost workers.
+2. [Concepts](concepts.md) explains jobs, attempts, workers, the Batuta API and how Batuta recovers from lost workers.
 3. [Add your first worker](first-worker.md) connects a lab computer and then a laptop to a Job Orchestrator on another machine.
 4. [Cloud worker](cloud-worker.md) and [Slurm worker](slurm-worker.md) add remote destinations for GPU and supercomputer jobs.
 5. [Run your own jobs](jobs.md) describes what a job image receives and how to submit, follow and collect jobs.

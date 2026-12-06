@@ -62,15 +62,15 @@ The **agent image** contains the Worker Agent. The **job image** contains your a
 
 A worker ID must appear in the Job Orchestrator setting `AVAILABLE_HOSTS` before the worker can receive jobs. Being listed there makes a worker eligible. The heartbeat makes it online.
 
-## Execution API and worker interface
+## Batuta API and worker interface
 
 The Job Orchestrator exposes two HTTP interfaces.
 
-The **Execution API** at `/api/execution/v1` is for people and programs that submit jobs. The quickstart script, the web console and the MCP server all use it. Each execution client has a bearer token and a list of namespaces. The operator lists clients in a JSON file named by `EXECUTION_CLIENTS_FILE`, which stores the SHA-256 hash of each token, never the token itself. A client sees only its own jobs in its granted namespaces. Submissions carry an idempotency key of 8 to 160 characters. Resending the same request with the same key returns the same job ID, and reusing a key with different content returns HTTP 409.
+The **Batuta API** is for people and programs that submit jobs, and the Job Orchestrator serves it under `/api/execution/v1`. These people and programs work from a **workspace**, the place where a team prepares its experiments and looks at their results, such as the team members' own computers or a shared training platform, and the workspace stays outside Batuta. The quickstart script, the web console and the MCP server all use the Batuta API. Each execution client has a bearer token and a list of namespaces. The operator lists clients in a JSON file named by `EXECUTION_CLIENTS_FILE`, which stores the SHA-256 hash of each token, never the token itself. A client sees only its own jobs in its granted namespaces. Submissions carry an idempotency key of 8 to 160 characters. Resending the same request with the same key returns the same job ID, and reusing a key with different content returns HTTP 409.
 
 The **worker interface** at `/api/agent/` is for Worker Agents. Workers post heartbeats, claim jobs, publish status updates and poll for stop requests through it. Workers never read the database or the queue directly. They do not need execution tokens, and they do not need access to any client's database.
 
-The [Run your own jobs](jobs.md) page lists the Execution API calls in the order you use them.
+The [Run your own jobs](jobs.md) page lists the Batuta API calls in the order you use them.
 
 ## Direct execution and remote submission
 

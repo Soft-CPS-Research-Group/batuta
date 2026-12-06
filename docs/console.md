@@ -2,7 +2,7 @@
 
 This page describes the optional web console. It covers starting the console next to the quickstart, running Hello Batuta from the browser, running your own job, working with datasets, viewing configurations, the security model and how to stop the console. It ends with a complete example that runs a YAML job with a local dataset.
 
-The console is a small web server in `console/` that calls Execution API v1 with the quickstart's execution token. It runs as the Compose service `console` in the `console` profile.
+The console is a small web server in `console/` that calls version 1 of the Batuta API with the quickstart's execution token. It runs as the Compose service `console` in the `console` profile.
 
 ![The Jobs view of the Batuta web console. Three finished jobs with their status, progress, worker and actions. On the right, the local Docker worker is online and the queue is empty.](images/console/console-jobs.png)
 
@@ -74,7 +74,7 @@ Batuta ships with the **Hello Batuta** example configuration. **Configs** lists 
 
 ## Security
 
-The console server holds the `BATUTA_TOKEN` from `.env` and calls the Execution API with it. The browser talks only to the console's own local address and never receives the token. Anyone who can reach the console can act with that execution client's permissions, so run it on a trusted local machine. Compose publishes it on the loopback address only and mounts `.local/data/inputs` read-only.
+The console server holds the `BATUTA_TOKEN` from `.env` and calls the Batuta API with it. The browser talks only to the console's own local address and never receives the token. Anyone who can reach the console can act with that execution client's permissions, so run it on a trusted local machine. Compose publishes it on the loopback address only and mounts `.local/data/inputs` read-only.
 
 | Setting in `.env` | Default | Effect |
 | --- | --- | --- |

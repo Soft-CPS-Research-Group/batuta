@@ -2,7 +2,7 @@
 
 This page connects an MCP client, such as an AI assistant, to Batuta. It covers installing and configuring the local MCP server, the tools it offers, a walk-through of Hello Batuta and an automated check.
 
-The Batuta MCP server in `batuta_mcp/` is a local stdio process. It submits and monitors jobs through the Execution API, like the quickstart script and the web console. Start the [quickstart](quickstart.md) before you connect a client.
+The Batuta MCP server in `batuta_mcp/` is a local stdio process. It submits and monitors jobs through the Batuta API, like the quickstart script and the web console. Start the [quickstart](quickstart.md) before you connect a client.
 
 ## Install and configure
 
