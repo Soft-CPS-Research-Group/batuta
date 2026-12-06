@@ -6,7 +6,7 @@ Batuta dispatches research experiments to the computers a group already has. Lik
 
 **Documentation:** [soft-cps-research-group.github.io/batuta](https://soft-cps-research-group.github.io/batuta/) covers the quickstart, concepts, worker deployment, configuration and troubleshooting. Its sources are in [docs/](docs/).
 
-![Batuta architecture. The Job Orchestrator and the Worker Agents form Batuta, shown as a dashed box with the Batuta logo, and the workspace stays outside it. From the workspace, scripts, MCP clients and the web console submit jobs and retrieve results through the Batuta API, the band at the top of the box. Worker Agents claim jobs, run them locally with Docker or submit them to a remote scheduler, and report status and outputs.](docs/images/batuta-architecture.png)
+![Batuta architecture. The Job Orchestrator and the Worker Agents form Batuta, shown as a dashed box with the Batuta logo, and the workspace stays outside it. From the workspace, scripts, MCP clients and the web console register datasets, submit jobs and retrieve results through the Batuta API, the band at the top of the box. Worker Agents claim jobs, run them locally with Docker or submit them to the site's own scheduler, and report status and outputs.](docs/images/batuta-architecture.png)
 
 The quickstart runs PostgreSQL, the Orchestrator and one CPU Docker worker on a single Linux host. The example uses generated local credentials and a tiny job that writes one JSON result. It needs Python 3, Git, Docker Engine and Docker Compose v2. Docker must be reachable through the local Unix socket. Use a trusted machine for the worker because it controls that Docker daemon.
 

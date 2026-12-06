@@ -25,7 +25,7 @@ Batuta has two components:
 
 Users and programs talk to the Job Orchestrator from their **workspace** through the **Batuta API**. This repository adds three clients of that API: a quickstart script, an optional web console and an optional MCP server.
 
-![Batuta architecture. The Job Orchestrator and the Worker Agents form Batuta, shown as a dashed box with the Batuta logo, and the workspace stays outside it. From the workspace, scripts, MCP clients and the web console submit jobs and retrieve results through the Batuta API, the band at the top of the box. Worker Agents claim jobs, run them locally with Docker or submit them to a remote scheduler, and report status and outputs.](images/batuta-architecture.png)
+![Batuta architecture. The Job Orchestrator and the Worker Agents form Batuta, shown as a dashed box with the Batuta logo, and the workspace stays outside it. From the workspace, scripts, MCP clients and the web console register datasets, submit jobs and retrieve results through the Batuta API, the band at the top of the box. Worker Agents claim jobs, run them locally with Docker or submit them to the site's own scheduler, and report status and outputs.](images/batuta-architecture.png)
 
 The optional web console shows jobs, workers and the queue in one view.
 
