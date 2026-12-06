@@ -25,7 +25,7 @@ docker compose up -d --wait --no-build
 python3 quickstart.py verify
 ```
 
-A successful check ends with a line that says the job finished and that `results/hello.json` was downloaded. The Execution API then listens at `http://127.0.0.1:18011`.
+A successful check ends with a line that says the job finished and that `results/hello.json` was downloaded. The Batuta API then listens at `http://127.0.0.1:18011`.
 
 If port 18011 is in use, run `python3 quickstart.py init --port 18012` on a fresh checkout instead of the plain `init` command.
 

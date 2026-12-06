@@ -30,7 +30,7 @@ The five path defaults are fixed paths. Changing `VM_SHARED_DATA` alone does not
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| `EXECUTION_CLIENTS_FILE` | unset | JSON file that defines the execution clients. Without it, the Execution API rejects every request. |
+| `EXECUTION_CLIENTS_FILE` | unset | JSON file that defines the execution clients. Without it, the Batuta API rejects every request. |
 | `EXECUTION_PIN_IMAGES` | `false` | When `true`, a submission pins its image variants to exact digests before dispatch. |
 | `EXECUTION_LEGACY_OWNER` | unset | Client ID that owns jobs created before execution clients existed. |
 | `TRAINING_SERVICE_TOKEN` | unset | Shared secret that the older `/run-simulation` route requires for workspace submissions. Unset disables the check. |
@@ -90,7 +90,7 @@ The Job Orchestrator reads the clients file on every request, so a new client wo
 | Setting | Default | Description |
 | --- | --- | --- |
 | `JOB_IMAGE_REPOSITORY` | project default | Docker Hub repository of job images. A submission's `image_tag` is a tag in this repository. |
-| `DEFAULT_JOB_IMAGE` | project default | Image name recorded for jobs that store no image. Execution API jobs use `JOB_IMAGE_REPOSITORY` and their tag, `latest` when the submission has none. |
+| `DEFAULT_JOB_IMAGE` | project default | Image name recorded for jobs that store no image. Jobs submitted through the Batuta API use `JOB_IMAGE_REPOSITORY` and their tag, `latest` when the submission has none. |
 | `JOB_SIF_REPOSITORY` | project default | Docker Hub repository of Singularity images for the Slurm worker. |
 | `UNION_IMAGE_TAG_SUFFIX` | `-union-blackwell` | Suffix added to the image tag of cloud jobs. |
 | `JETSON_IMAGE_TAG_SUFFIX` | `-jetson-r35.3.1` | Suffix added to the image tag of Jetson jobs. |
